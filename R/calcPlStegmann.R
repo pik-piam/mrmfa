@@ -6,6 +6,9 @@
 #' level, for all four scenarios. The eight Plastics|Production|Sector|*
 #' flows (PJ/yr) are summed to a total and converted to mass using the lower
 #' heating value of plastics of 35 GJ/t (Mt/yr = PJ/yr / 35).
+#' Stegmann Extrapolation Methodology: plastic demand is a function of the demand 
+#' for upstream chemical products; logistic growth relationship between HVC production 
+#' capacity per capita and GDP per capita.
 #'
 #' @param subtype Character. \code{"total"} (default) returns absolute production
 #' and demand in Mt/yr; \code{"perCapita"} returns demand per capita in kg/cap,
