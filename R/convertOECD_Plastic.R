@@ -82,7 +82,7 @@ convertOECD_Plastic <- function(x) {
       from = "OECDPlasticReg", to = "CountryCode",
       weight = GDP[unique(region_map$CountryCode), , ]
     )
-  } else if (subtype %in% c("Use_1980-2060_projection", "Pop_2019-2060_projection")) {
+  } else if (subtype %in% c("Use_1980-2060_projection", "Pop_2019-2060_projection", "WasteEOL_2019-2060_projection")) {
     # OECD Global Plastics Outlook 2022 projections: disaggregate the short-labelled
     # OECD-Outlook regions to ISO countries using population (SSP2) weights.
     pop <- calcOutput("CoPopulation", scenarios = "SSP2", aggregate = FALSE)
