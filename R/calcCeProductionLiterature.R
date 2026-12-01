@@ -4,11 +4,10 @@
 #' Return cement production projections transcribed from the following publications.
 #' The values are hard-coded because the sources are only available as PDF tables.
 #' \itemize{
-#'   \item \code{"IEAWEO2025"}: IEA (2025), World Energy Outlook 2025, Annex A, row "Cement" of
-#'   "Industrial production (Mt)" in Table A.5b (Stated Policies, p. 425) and Table A.5c
-#'   (Net Zero Emissions by 2050, p. 431). The Current Policies Scenario (Table A.5a, p. 419) is
-#'   identical to Stated Policies and therefore omitted. Global only.
-#'   \url{https://iea.blob.core.windows.net/assets/9753df19-0a71-422a-b725-012c555763b3/WorldEnergyOutlook2025.pdf}
+#'   \item \code{"IEAWEO2026"}: IEA (2026), World Energy Outlook 2026, Annex A, row "Cement" of
+#'   "Industrial production (Mt)" in Table A.5a (Current Policies, p. 458), Table A.5b
+#'   (Stated Policies, p. 464) and Table A.5c (Net Zero Emissions by 2050, p. 470). Global only.
+#'   \url{https://www.iea.org/files/c214ef29-fde5-4f8b-889a-4f64ea4bd5e6/WorldEnergyOutlook2026.pdf}
 #'   \item \code{"WCA2024"}: Riley, I. (2024), WCA Long Term Forecast for Cement and Clinker Demand,
 #'   World Cement Association.
 #'   \url{https://worldcementassociation.org/images/download-selector/Articles/WCA\%20Whitepaper.pdf}
@@ -22,7 +21,7 @@
 #' }
 #' The same value is reported as production and as demand.
 #'
-#' @param subtype Character. \code{"IEAWEO2025"} or \code{"WCA2024"}.
+#' @param subtype Character. \code{"IEAWEO2026"} or \code{"WCA2024"}.
 #' @param regional Logical. If \code{TRUE}, return the regional BAU data of \code{"WCA2024"} at
 #' ISO3 country level instead of the global scenarios.
 #' @author Bennet Weiss
@@ -30,19 +29,21 @@
 #' and metadata in calcOutput format.
 calcCeProductionLiterature <- function(subtype, regional = FALSE) {
   # cement production in Mt/yr, one row per scenario or region
-  if (subtype == "IEAWEO2025") {
+  if (subtype == "IEAWEO2026") {
     if (regional) {
-      stop("IEA WEO 2025 provides only global values.")
+      stop("IEA WEO 2026 provides only global values.")
     }
     data <- tibble::tribble(
-      ~scenario,                    ~`2010`, ~`2023`, ~`2024`, ~`2035`, ~`2040`, ~`2050`,
-      "Stated Policies",            3280,    4110,    3950,    4200,    4314,    4364,    # Table A.5b, p. 425
-      "Net Zero Emissions by 2050", 3280,    4110,    3950,    3881,    3755,    3535     # Table A.5c, p. 431
+      ~scenario,                    ~`2010`, ~`2024`, ~`2025`, ~`2035`, ~`2040`, ~`2050`,
+      "Current Policies",           3280,    3934,    3823,    4023,    4241,    4612,    # Table A.5a, p. 458
+      "Stated Policies",            3280,    3934,    3823,    4023,    4241,    4612,    # Table A.5b, p. 464
+      "Net Zero Emissions by 2050", 3280,    3934,    3823,    3722,    3685,    3637     # Table A.5c, p. 470
     )
     data$region <- "GLO"
     description <- paste(
-      "Global cement production from IEA (2025), World Energy Outlook 2025, Annex A,",
-      "Table A.5b (Stated Policies, p. 425) and Table A.5c (Net Zero Emissions by 2050, p. 431)."
+      "Global cement production from IEA (2026), World Energy Outlook 2026, Annex A,",
+      "Table A.5a (Current Policies, p. 458), Table A.5b (Stated Policies, p. 464) and",
+      "Table A.5c (Net Zero Emissions by 2050, p. 470)."
     )
   } else if (subtype == "WCA2024" && !regional) {
     # Table 3, p. 9; 2024 is an estimate, scenarios 1-3 are the adjusted cement demand.
@@ -89,7 +90,7 @@ calcCeProductionLiterature <- function(subtype, regional = FALSE) {
       "Riley (2025), Global Cement Magazine, and disaggregated to countries by population."
     )
   } else {
-    stop("Unknown subtype '", subtype, "'. Use 'IEAWEO2025' or 'WCA2024'.")
+    stop("Unknown subtype '", subtype, "'. Use 'IEAWEO2026' or 'WCA2024'.")
   }
 
   data <- tidyr::pivot_longer(data, cols = -c("region", "scenario"), names_to = "year", values_to = "value")
