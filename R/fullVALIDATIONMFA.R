@@ -83,12 +83,12 @@ fullVALIDATIONMFA <- function(rev = 0, runSections = NULL) {
       writeArgs = list(model = "Arp et al 2026")
     )
 
-    # IEA World Energy Outlook 2025 global cement production ----
+    # IEA World Energy Outlook 2026 global cement production ----
     calcOutput(
-      type = "CeProductionLiterature", subtype = "IEAWEO2025", file = valfile,
+      type = "CeProductionLiterature", subtype = "IEAWEO2026", file = valfile,
       aggregate = FALSE, append = TRUE,
       warnNA = FALSE, try = FALSE,
-      writeArgs = list(model = "IEA WEO 2025")
+      writeArgs = list(model = "IEA WEO 2026")
     )
 
     # WCA 2024 cement demand forecast: global scenarios and regional BAU ----
