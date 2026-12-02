@@ -52,3 +52,5 @@ A BibTeX entry for LaTeX users is
   note = {Version: 2.12.0},
 }
 ```
+
+<!-- end of generated readme -->
