@@ -7,7 +7,7 @@
 calcCeProductionLiterature(subtype, regional = FALSE)
 }
 \arguments{
-\item{subtype}{Character. \code{"IEAWEO2025"} or \code{"WCA2024"}.}
+\item{subtype}{Character. \code{"IEAWEO2026"} or \code{"WCA2024"}.}
 
 \item{regional}{Logical. If \code{TRUE}, return the regional BAU data of \code{"WCA2024"} at
 ISO3 country level instead of the global scenarios.}
@@ -20,11 +20,10 @@ and metadata in calcOutput format.
 Return cement production projections transcribed from the following publications.
 The values are hard-coded because the sources are only available as PDF tables.
 \itemize{
-  \item \code{"IEAWEO2025"}: IEA (2025), World Energy Outlook 2025, Annex A, row "Cement" of
-  "Industrial production (Mt)" in Table A.5b (Stated Policies, p. 425) and Table A.5c
-  (Net Zero Emissions by 2050, p. 431). The Current Policies Scenario (Table A.5a, p. 419) is
-  identical to Stated Policies and therefore omitted. Global only.
-  \url{https://iea.blob.core.windows.net/assets/9753df19-0a71-422a-b725-012c555763b3/WorldEnergyOutlook2025.pdf}
+  \item \code{"IEAWEO2026"}: IEA (2026), World Energy Outlook 2026, Annex A, row "Cement" of
+  "Industrial production (Mt)" in Table A.5a (Current Policies, p. 458), Table A.5b
+  (Stated Policies, p. 464) and Table A.5c (Net Zero Emissions by 2050, p. 470). Global only.
+  \url{https://www.iea.org/files/c214ef29-fde5-4f8b-889a-4f64ea4bd5e6/WorldEnergyOutlook2026.pdf}
   \item \code{"WCA2024"}: Riley, I. (2024), WCA Long Term Forecast for Cement and Clinker Demand,
   World Cement Association.
   \url{https://worldcementassociation.org/images/download-selector/Articles/WCA\%20Whitepaper.pdf}
