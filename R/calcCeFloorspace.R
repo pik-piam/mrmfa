@@ -2,6 +2,9 @@
 #'
 #' Floor space per capita of the EDGE-B regions is disaggregated to countries with weights
 #' from the EDGE-B floor space regression (see \link{calcCeFloorspaceWeightsEDGEB}).
+#' Before the first EDGE-B year, floor space per capita is backcast with the same regression:
+#' it is proportional to \code{gdppop^a * density^b} (residential) and \code{gdppop^a} (commercial),
+#' scaled to the first EDGE-B year of each country (see \link{toolBackcastByReference}).
 #' Absolute floor space is obtained by multiplying with the MFA population (see \link{calcCoPopulation}).
 #'
 #' @param perCapita Logical. If TRUE, floor space is returned per capita.
@@ -30,11 +33,23 @@ calcCeFloorspace <- function(perCapita = FALSE, scenarios = "SSP2", collapse = T
                               from = "RegionCodeEUR_ETP", to = "CountryCode")
   floorspace_pc <- floorspace / pop
 
+  # interpolate to yearly data, such that all years have the same weight in the smoothing
+  floorspace_years <- getYears(floorspace_pc, as.integer = TRUE)
+  floorspace_pc <- toolInterpolate(
+    floorspace_pc,
+    years = seq(floorspace_years[1], floorspace_years[length(floorspace_years)], 1),
+    type = "monotone"
+  )
+
+  # backcast before the first EDGE-B year with the EDGE-B regression (weights per capita);
+  # maxN = 1 joins continuously
+  backcastReference <- weights / calcOutput("CoPopulation", scenarios = scens, collapse = FALSE, aggregate = FALSE)
+  floorspace_pc <- toolBackcastByReference(floorspace_pc, ref = backcastReference, maxN = 1)
+
   # enforce MFA naming convention
   getNames(floorspace_pc) <- gsub("commercial", "Commercial", getNames(floorspace_pc))
   getNames(floorspace_pc) <- gsub("residential", "Residential", getNames(floorspace_pc))
 
-  floorspace_years <- getYears(floorspace_pc, as.integer = TRUE)
   # smooth if requested
   if (smooth) {
     # smooth data while keeping the historical period identical across scenarios
@@ -47,13 +62,6 @@ calcCeFloorspace <- function(perCapita = FALSE, scenarios = "SSP2", collapse = T
       lastSmoothedYear = 2100
     )
   }
-
-  # interpolate to yearly data
-  floorspace_pc <- toolInterpolate(
-    floorspace_pc,
-    years = seq(floorspace_years[1], floorspace_years[length(floorspace_years)], 1),
-    type = "monotone"
-  )
 
   # convert to absolute floor space (m2) with the MFA population unless per capita is requested
   pop <- calcOutput("CoPopulation", scenarios = scens, collapse = FALSE, smooth = smooth, dof = dof,
@@ -80,6 +88,7 @@ calcCeFloorspace <- function(perCapita = FALSE, scenarios = "SSP2", collapse = T
   smooth_suffix <- if (smooth) " and spline smoothed." else "."
   description <- paste0(
     "Floor area ", if (perCapita) "per capita " else "", "calculated from EDGE-B. ",
+    "Data pre-1990 is backcast with the EDGE-B floor space regression on GDP per capita and population density. ",
     "Interpolated using monotone cubic splines",
     smooth_suffix
   )
