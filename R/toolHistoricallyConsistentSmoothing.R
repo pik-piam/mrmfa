@@ -7,8 +7,8 @@
 #' future data pull the fit inside the historical period, so smoothed
 #' historical values would otherwise differ between scenarios.
 #' After smoothing, all years up to \code{lastHistYear} are replaced in every
-#' scenario by the smoothed values of \code{refScenario}. To avoid a
-#' derivative discontinuity at the transition, each non-reference scenario is
+#' scenario by the smoothed values of \code{refScenario} (see \link{toolHarmonizeHistory}).
+#' To avoid a derivative discontinuity at the transition, each non-reference scenario is
 #' faded from the reference trajectory to its own trajectory over
 #' \code{fadeLength} years using the smootherstep polynomial
 #' \eqn{w(t) = 6t^5 - 15t^4 + 10t^3}, whose first and second derivatives
@@ -30,10 +30,10 @@
 #' @param x A magpie object with a 'scenario' dimension.
 #' @param lastHistYear Integer or NULL. Last year considered historical. If
 #' NULL (default), it is detected automatically as the last year up to which
-#' all scenarios in \code{x} share identical values. If given, the historical
-#' period is forced up to this year and \code{refScenario} values are written
-#' there even where scenarios originally differ. Ignored if x contains a
-#' single scenario.
+#' all scenarios in \code{x} share identical values (see \link{toolLastCommonYear}).
+#' If given, the historical period is forced up to this year and \code{refScenario}
+#' values are written there even where scenarios originally differ. Ignored if x
+#' contains a single scenario.
 #' @param refScenario Character. Name of the scenario whose smoothed values
 #' define the shared history (default "SSP2"). Must be located in 'scenario'
 #' dimension of \code{x}. Ignored if x contains a single scenario.
@@ -69,11 +69,6 @@ toolHistoricallyConsistentSmoothing <- function(
     }
   }
 
-  # C2-continuous transition from 0 to 1 on [0, 1]
-  smootherstep <- function(t) {
-    6 * t^5 - 15 * t^4 + 10 * t^3
-  }
-
   # replace the years after smoothedYears in smoothed by the unsmoothed data, corrected by the
   # deviation of smoothed from unsmoothed level and slope (backward difference) in the last smoothed year
   joinContinuously <- function(smoothed, raw, smoothedYears, fadeLength) {
@@ -92,7 +87,7 @@ toolHistoricallyConsistentSmoothing <- function(
 
     elapsed <- laterYears - joinYears[2]
     elapsedYears <- new.magpie(years = laterYears, fill = elapsed)
-    remaining <- new.magpie(years = laterYears, fill = 1 - smootherstep(pmin(1, elapsed / fadeLength)))
+    remaining <- new.magpie(years = laterYears, fill = 1 - toolSmootherstep(pmin(1, elapsed / fadeLength)))
     smoothed[, laterYears, ] <- raw[, laterYears, ] + (levelCorrection + slopeCorrection * elapsedYears) * remaining
     return(smoothed)
   }
@@ -123,32 +118,13 @@ toolHistoricallyConsistentSmoothing <- function(
     warning("No dimension 'scenario' found in x. Returning plainly smoothed object.")
     return(smoothed)
   }
-  scens <- getItems(x, dim = "scenario")
-  if (length(scens) <= 1) {
+  if (length(getItems(x, dim = "scenario")) <= 1) {
     return(smoothed)
   }
 
-  if (!refScenario %in% scens) {
-    stop(
-      "refScenario '", refScenario, "' not found in dimension 'scenario'. Available: ", paste(scens, collapse = ", ")
-    )
-  }
-
-  # selector for a single scenario in the scenario (sub)dimension
-  sel_refScen <- list(scenario = refScenario)
-  otherScens <- setdiff(scens, refScenario)
-  years <- getYears(smoothed, as.integer = TRUE)
-
   if (is.null(lastHistYear)) {
-    # detect the historical period as the leading run of years for which all
-    # scenarios in the (unsmoothed) input share identical values
-    refArr <- x[, , sel_refScen]
-    otherArrs <- x[, , list(scenario = otherScens)]
-    for (i in seq_along(years)) {
-      sameThisYear <- all(refArr[, i, ] == otherArrs[, i, ])
-      if (!sameThisYear) break
-      lastHistYear <- years[i]
-    }
+    # detect the historical period in the (unsmoothed) input
+    lastHistYear <- toolLastCommonYear(x)
     if (is.null(lastHistYear)) {
       warning(
         "Scenarios already differ in the first year; no common historical ",
@@ -159,21 +135,6 @@ toolHistoricallyConsistentSmoothing <- function(
     if (verbose) message("Detected last historical year: ", lastHistYear)
   }
 
-  if (min(years) > lastHistYear) {
-    warning("No years <= lastHistYear (", lastHistYear, ") in data. Returning plainly smoothed object.")
-    return(smoothed)
-  }
-  if (lastHistYear >= max(years)) {
-    warning("lastHistYear >= last data year. All scenarios are replaced by refScenario values.")
-  }
-
-  # prepare the fade weights: use C2-continuous smootherstep polynomial (see description) to transition from 0 to 1
-  tNorm <- pmax(0, pmin(1, (years - lastHistYear) / fadeLength))
-  w <- new.magpie(years = years, fill = smootherstep(tNorm))
-
-  for (s in otherScens) {
-    # overwrite hist period with refScen, then fade from reference to scenario-specific spline
-    smoothed[, , s] <- (1 - w) * smoothed[, , sel_refScen] + w * smoothed[, , s]
-  }
-  return(smoothed)
+  return(toolHarmonizeHistory(smoothed, lastHistYear = lastHistYear, refScenario = refScenario,
+                              fadeLength = fadeLength))
 }

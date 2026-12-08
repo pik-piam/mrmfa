@@ -35,10 +35,19 @@ calcCeFloorspace <- function(perCapita = FALSE, scenarios = "SSP2", collapse = T
 
   # interpolate to yearly data, such that all years have the same weight in the smoothing
   floorspace_years <- getYears(floorspace_pc, as.integer = TRUE)
+  refScenario <- if ("SSP2" %in% scens) "SSP2" else scens[1]
+  lastHistYear <- toolLastCommonYear(floorspace_pc)
   floorspace_pc <- toolInterpolate(
     floorspace_pc,
     years = seq(floorspace_years[1], floorspace_years[length(floorspace_years)], 1),
     type = "monotone"
+  )
+  # monotone cubic spline interpolation uses future values for interpolation, so scenarios need harmonization:
+  floorspace_pc <- toolHarmonizeHistory(
+    floorspace_pc,
+    lastHistYear = lastHistYear,
+    refScenario = refScenario,
+    fadeLength = diff(floorspace_years)[floorspace_years == lastHistYear]
   )
 
   # backcast before the first EDGE-B year with the EDGE-B regression (weights per capita);
@@ -53,7 +62,6 @@ calcCeFloorspace <- function(perCapita = FALSE, scenarios = "SSP2", collapse = T
   # smooth if requested
   if (smooth) {
     # smooth data while keeping the historical period identical across scenarios
-    refScenario <- if ("SSP2" %in% scens) "SSP2" else scens[1]
     floorspace_pc <- toolHistoricallyConsistentSmoothing(
       floorspace_pc,
       refScenario = refScenario,
