@@ -12,6 +12,7 @@ toolHistoricallyConsistentSmoothing(
   dof = 8,
   lastSmoothedYear = NULL,
   joinFadeLength = 20,
+  log = FALSE,
   verbose = FALSE,
   ...
 )
@@ -42,6 +43,16 @@ years are smoothed.}
 \item{joinFadeLength}{Integer > 0. Number of years after
 \code{lastSmoothedYear} over which the later years return to the unsmoothed
 data. Ignored if \code{lastSmoothedYear} is NULL.}
+
+\item{log}{Logical. If TRUE, smoothing (including the fades and the join
+after \code{lastSmoothedYear}) is done on the natural
+logarithm of \code{x} and the result is transformed back. This keeps the
+result strictly positive and avoids that the spline undershoots ahead of
+steep relative growth, e.g. an exponential rise from a low level.
+Requires all values of \code{x} to be positive. Note that
+\link[madrat]{toolTimeSpline} clips negative fits to 0 if its input has no
+negative values, so in log space values are then clipped to 1 instead of 0.
+Default FALSE.}
 
 \item{verbose}{Logical. If TRUE, print informational messages (e.g. the
 automatically detected last historical year). Default FALSE.}
