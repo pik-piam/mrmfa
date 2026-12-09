@@ -31,7 +31,8 @@ calcCeFloorspaceEDGEB <- function(scenarios = "SSP2", collapse = TRUE, smooth = 
       refScenario = refScenario,
       dof = dof,
       # data beyond 2100 is not smoothed due to low data quality, but joined continuously
-      lastSmoothedYear = 2100
+      lastSmoothedYear = 2100,
+      log = TRUE
     )
   }
 
