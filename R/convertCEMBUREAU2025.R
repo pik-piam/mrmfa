@@ -8,11 +8,8 @@
 convertCEMBUREAU2025 <- function(x) {
   x <- toolCeNormalizeEndUseSplit(x)
 
-  eu27 <- c(
-    "AUT", "BEL", "BGR", "HRV", "CYP", "CZE", "DNK", "EST", "FIN", "FRA", "DEU", "GRC", "HUN", "IRL",
-    "ITA", "LVA", "LTU", "LUX", "MLT", "NLD", "POL", "PRT", "ROU", "SVK", "SVN", "ESP", "SWE"
-  )
-  xOut <- new.magpie(eu27, getYears(x), getNames(x), sets = getSets(x))
-  xOut[, , ] <- x["EU27", , ]
+  getItems(x, dim = 1) <- "EUR"
+  eu27 <- toolGetMapping("regionmappingEU27asOne.csv", type = "regional", where = "mredgebuildings")
+  xOut <- toolAggregate(x, rel = eu27, from = "RegionCode", to = "CountryCode", partrel = TRUE)
   return(toolCountryFill(xOut, fill = NA, verbosity = 2))
 }

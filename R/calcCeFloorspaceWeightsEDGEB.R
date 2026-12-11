@@ -27,14 +27,14 @@ calcCeFloorspaceWeightsEDGEB <- function(scenarios = "SSP2") {
   }
 
   # weight = population * gdppop^a * density^b
-  calcWeights <- function(sector) {
+  .calcWeights <- function(sector) {
     gdppopExponent <- getCoef("log(gdppop)", sector)
     densityExponent <- getCoef("log(density)", sector)
     sectorWeights <- pop * gdppop^gdppopExponent * density^densityExponent
     add_dimension(sectorWeights, dim = 3.2, add = "variable", nm = sector)
   }
 
-  weights <- mbind(calcWeights("residential"), calcWeights("commercial"))
+  weights <- mbind(.calcWeights("residential"), .calcWeights("commercial"))
   getSets(weights) <- c("region", "year", "scenario", "variable")
 
   return(list(

@@ -45,12 +45,12 @@ calcCeUnoccupiedFloorspaceShare <- function(reference_year) {
   # It only counts dwellings sold at least two years earlier and never occupied, in 56 major cities.
   # It excludes developer inventory, previously occupied vacant dwellings, second homes, smaller
   # cities and rural housing. We use an estimate of 20%
-  share_residential["CHN", ] <- 0.2
+  share_residential["CHN", , ] <- 0.2
 
   # ------------- Commercial -------------
   # manual expert assumption
   share_commercial <- new.magpie(cells_and_regions = getItems(share_residential, dim = 1), years = NULL, fill = 0.05)
-  share_commercial["CHN", ] <- 0.1
+  share_commercial["CHN", , ] <- 0.1
 
   share <- mbind(
     setNames(share_residential, "Residential"),

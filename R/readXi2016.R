@@ -4,6 +4,7 @@
 #'
 #' Only the average split of cement use in China is read (sheet "SI data 5", A18:B29). The yearly
 #' building/civil shares are available for three years only (1998, 2000, 2001), so the average is used.
+#' There is no convert function, as only China is used: read with \code{convert = FALSE}.
 #' Note: the split within buildings is based on shares of completed floor area (note **** of the sheet).
 #'
 #' @author Bennet Weiss

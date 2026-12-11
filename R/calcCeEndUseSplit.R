@@ -20,10 +20,8 @@
 #' @return List with magpie object of the split (region x year x end use) and metadata.
 calcCeEndUseSplit <- function() {
   mainEndUses <- c("Residential", "Non-Residential", "Civil Engineering")
-  eu27 <- c(
-    "AUT", "BEL", "BGR", "HRV", "CYP", "CZE", "DNK", "EST", "FIN", "FRA", "DEU", "GRC", "HUN", "IRL",
-    "ITA", "LVA", "LTU", "LUX", "MLT", "NLD", "POL", "PRT", "ROU", "SVK", "SVN", "ESP", "SWE"
-  )
+  eu27 <- toolGetMapping("regionmappingEU27asOne.csv", type = "regional", where = "mredgebuildings")
+  eu27 <- eu27$CountryCode[eu27$RegionCode == "EUR"]
   # India reference: mean of FY21 (2020, Covid year, high rural housing) and FY25 (2024, high
   # infrastructure share due to government capital expenditure), to even out both distortions
   indiaReferenceYears <- c(2020, 2024)
@@ -40,7 +38,8 @@ calcCeEndUseSplit <- function() {
   vdz <- readSource("VDZ2022")
   crisil <- readSource("CRISIL2025")
   snic <- readSource("SNIC2011")
-  xi <- readSource("Xi2016")
+  xi <- readSource("Xi2016", convert = FALSE)
+  xi <- xi / dimSums(xi, dim = 3) # normalize for safety, values are already 99% normalized.
   cao <- readSource("Cao2017")
 
   # 1. collect country data; sources added later only fill country-years that are still empty
