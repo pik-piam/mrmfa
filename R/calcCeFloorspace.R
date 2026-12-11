@@ -16,14 +16,15 @@
 #' @author Bennet Weiss
 calcCeFloorspace <- function(perCapita = FALSE, scenarios = "SSP2", collapse = TRUE, smooth = FALSE, dof = 8) {
   # Read floor space per capita (m2/cap) from EDGE-Buildings on its native regions
+  mapping <- toolGetMapping("regionmappingEDGE.csv", type = "regional", where = "mrcommonsenergy",
+                            returnPathOnly = TRUE)
   floorspace_pc <- calcOutput("Floorspace", scenario = scenarios, perCap = TRUE,
-                              regionmapping = "regionmappingEDGE.csv", aggregate = "RegionCodeEUR_ETP")
+                              regionmapping = mapping, aggregate = "RegionCodeEUR_ETP")
 
   # Remove buildings total
   floorspace_pc <- floorspace_pc[, , "buildings", invert = TRUE]
 
   # Disaggregate to countries with weights from the EDGE-B floor space regression
-  mapping <- toolGetMapping("regionmappingEDGE.csv", type = "regional", where = "mappingfolder")
   scens <- getItems(floorspace_pc, dim = "scenario")
   floorspace_years <- getYears(floorspace_pc)
   weights <- calcOutput("CeFloorspaceWeightsEDGEB", scenarios = scens, aggregate = FALSE)
