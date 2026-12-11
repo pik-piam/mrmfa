@@ -43,7 +43,8 @@ calcCeFloorspace <- function(perCapita = FALSE, scenarios = "SSP2", collapse = T
     years = seq(floorspace_years[1], floorspace_years[length(floorspace_years)], 1),
     type = "monotone"
   )
-  # monotone cubic spline interpolation uses future values for interpolation, so scenarios need harmonization:
+  # monotone cubic spline interpolation uses future values for interpolation, so scenarios need harmonization;
+  # fade over the grid interval after lastHistYear
   floorspace_pc <- toolHarmonizeHistory(
     floorspace_pc,
     lastHistYear = lastHistYear,

@@ -5,20 +5,17 @@
 #' scenarios.
 #'
 #' @param x A magpie object with a 'scenario' dimension.
-#' @return Integer. The last year up to which all scenarios are identical. NULL if \code{x} has
-#' no 'scenario' dimension, contains a single scenario, or the scenarios already differ in the
-#' first year.
+#' @return Integer. The last year up to which all scenarios are identical. The last year of
+#' \code{x} if they never differ, including the case of a single or no scenario dimension.
+#' NULL if the scenarios already differ in the first year.
 #' @author Bennet Weiss
 toolLastCommonYear <- function(x) {
+  years <- getYears(x, as.integer = TRUE)
   if (!"scenario" %in% getSets(x)) {
-    return(NULL)
-  }
-  scens <- getItems(x, dim = "scenario")
-  if (length(scens) <= 1) {
-    return(NULL)
+    return(max(years))
   }
 
-  years <- getYears(x, as.integer = TRUE)
+  scens <- getItems(x, dim = "scenario")
   refValues <- as.array(x[, , list(scenario = scens[1])])
   isCommonYear <- rep(TRUE, length(years))
   for (otherScen in scens[-1]) {

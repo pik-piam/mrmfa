@@ -20,7 +20,7 @@ makeGridData <- function() {
 test_that("toolLastCommonYear detects the last shared year", {
   x <- makeGridData()
   expect_equal(toolLastCommonYear(x), 2025)
-  expect_null(toolLastCommonYear(x[, , "SSP1"]))
+  expect_equal(toolLastCommonYear(x[, , "SSP1"]), 2060)
   x[, 1990, "SSP1"] <- 0
   expect_null(toolLastCommonYear(x))
 })
@@ -49,8 +49,18 @@ test_that("harmonized interpolation keeps history identical and passes through a
   expect_equal(as.vector(res[, , "SSP2"]), as.vector(interpolated[, , "SSP2"]))
 })
 
-test_that("toolHarmonizeHistory passes through without history or scenarios", {
+test_that("both tools handle missing or single scenarios silently", {
   x <- makeGridData()
-  expect_equal(toolHarmonizeHistory(x, lastHistYear = NULL), x)
-  expect_equal(toolHarmonizeHistory(x[, , "SSP1"], lastHistYear = 2025), x[, , "SSP1"])
+  noScen <- magclass::new.magpie("DEU", 2000:2001, c("a", "b"), fill = 1)
+  expect_equal(toolLastCommonYear(noScen), 2001)
+  expect_silent(expect_equal(toolHarmonizeHistory(noScen, lastHistYear = 2000), noScen))
+  expect_silent(expect_equal(toolHarmonizeHistory(x[, , "SSP1"], lastHistYear = 2025), x[, , "SSP1"]))
+  expect_silent(expect_equal(toolHarmonizeHistory(x, lastHistYear = NULL), x))
+})
+
+test_that("toolHarmonizeHistory checks its arguments", {
+  x <- makeGridData()
+  expect_error(toolHarmonizeHistory(x, lastHistYear = "2025"), "lastHistYear")
+  expect_error(toolHarmonizeHistory(x, lastHistYear = 2025, refScenario = "SSPX"), "not found")
+  expect_error(toolHarmonizeHistory(x, lastHistYear = 2025, fadeLength = NA), "fadeLength")
 })

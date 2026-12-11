@@ -63,12 +63,6 @@ toolHistoricallyConsistentSmoothing <- function(
   verbose = FALSE,
   ...
 ) {
-  checkFadeLength <- function(value, name) {
-    if (!isTRUE(all(is.numeric(value), length(value) == 1, value > 0))) {
-      stop(name, " must be a single positive number (larger than 0).")
-    }
-  }
-
   # replace the years after smoothedYears in smoothed by the unsmoothed data, corrected by the
   # deviation of smoothed from unsmoothed level and slope (backward difference) in the last smoothed year
   joinContinuously <- function(smoothed, raw, smoothedYears, fadeLength) {
@@ -92,10 +86,10 @@ toolHistoricallyConsistentSmoothing <- function(
     return(smoothed)
   }
 
-  checkFadeLength(fadeLength, "fadeLength")
-
   if (!is.null(lastSmoothedYear)) {
-    checkFadeLength(joinFadeLength, "joinFadeLength")
+    if (!isTRUE(all(is.numeric(joinFadeLength), length(joinFadeLength) == 1, joinFadeLength > 0))) {
+      stop("joinFadeLength must be a single positive number (larger than 0).")
+    }
     years <- getYears(x, as.integer = TRUE)
     smoothedYears <- years[years <= lastSmoothedYear]
     if (length(smoothedYears) < 2) {
@@ -113,13 +107,8 @@ toolHistoricallyConsistentSmoothing <- function(
 
   smoothed <- toolTimeSpline(x, dof = dof, ...)
 
-  # without the scenario dimension or with a single scenario there is nothing to harmonize
   if (!"scenario" %in% getSets(x)) {
     warning("No dimension 'scenario' found in x. Returning plainly smoothed object.")
-    return(smoothed)
-  }
-  if (length(getItems(x, dim = "scenario")) <= 1) {
-    return(smoothed)
   }
 
   if (is.null(lastHistYear)) {
@@ -130,9 +119,9 @@ toolHistoricallyConsistentSmoothing <- function(
         "Scenarios already differ in the first year; no common historical ",
         "period could be detected. Returning plainly smoothed object."
       )
-      return(smoothed)
+    } else if (verbose) {
+      message("Detected last historical year: ", lastHistYear)
     }
-    if (verbose) message("Detected last historical year: ", lastHistYear)
   }
 
   return(toolHarmonizeHistory(smoothed, lastHistYear = lastHistYear, refScenario = refScenario,
