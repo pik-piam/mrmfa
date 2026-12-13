@@ -7,7 +7,7 @@
 #' Data priority: Odyssee (total minus permanently occupied
 #' dwellings), OECD Affordable Housing Database (vacant plus holiday homes),
 #' floorspace-weighted average for all remaining countries, manual value for China.
-#' Commercial: manual expert assumption of 10% for China and 5% for all other countries.
+#' Commercial: manual expert assumption of 20% for China and 5% for all other countries.
 #'
 #' @param reference_year Year of the floorspace used as aggregation weight,
 #' usually the last historical year of the cement model.
@@ -50,7 +50,7 @@ calcCeUnoccupiedFloorspaceShare <- function(reference_year) {
   # ------------- Commercial -------------
   # manual expert assumption
   share_commercial <- new.magpie(cells_and_regions = getItems(share_residential, dim = 1), years = NULL, fill = 0.05)
-  share_commercial["CHN", , ] <- 0.1
+  share_commercial["CHN", , ] <- 0.2
 
   share <- mbind(
     setNames(share_residential, "Residential"),
@@ -76,7 +76,7 @@ calcCeUnoccupiedFloorspaceShare <- function(reference_year) {
       "Unused housing in urban China and its carbon emission impact.",
       "Nat Commun 16, 1985 (2025). https://doi.org/10.1038/s41467-025-57217-7",
       "(17.4% unused in 56 major cities, lower bound for whole China).",
-      "Commercial: manual expert assumption, 10% for China and 5% for all other countries."
+      "Commercial: manual expert assumption, 20% for China and 5% for all other countries."
     ),
     collapse = "\n"
   )
