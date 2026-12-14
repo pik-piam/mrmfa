@@ -10,7 +10,8 @@
 #' The Net Zero Emissions by 2050 scenario is only published for the world and advanced economies. It is
 #' therefore returned only with \code{regional = FALSE}, as GLO. With \code{regional = TRUE}, the Current
 #' Policies and Stated Policies scenarios are returned for on region level disaggregated by
-#' \code{mrremind::convertIEA_WorldEnergyOutlook}: based on primary energy in 2014.
+#' \code{mrremind::convertIEA_WorldEnergyOutlook}: based on primary energy in 2014. Countries without data are
+#' set to 0 so that regional and global sums can be calculated.
 #'
 #' @param subtype Character, material: \code{"steel"} or \code{"cement"}.
 #' @param regional Logical. If \code{TRUE}, return regional data of scenarios where regional data is avaliable.
@@ -52,6 +53,9 @@ calcCoProductionIEAWEO <- function(subtype, regional = FALSE) {
   # Net Zero Emissions by 2050 is only published globally, all other scenarios for regions
   globalOnlyScenario <- "Net Zero Emissions by 2050"
   x <- if (regional) x[, , globalOnlyScenario, invert = TRUE] else x[, , globalOnlyScenario]
+
+  # required for aggregation
+  if (regional) x[is.na(x)] <- 0
 
   x <- add_dimension(
     x,
