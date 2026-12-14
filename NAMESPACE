@@ -9,6 +9,7 @@ import(mrcommonsenergy)
 import(mrdrivers)
 import(mredgebuildings)
 import(mrindustry)
+import(mrremind)
 importFrom(data.table,first)
 importFrom(dplyr,
   across,

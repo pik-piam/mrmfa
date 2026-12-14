@@ -34,22 +34,12 @@ calcCeFloorspace <- function(perCapita = FALSE, scenarios = "SSP2", collapse = T
                               from = "RegionCodeEUR_ETP", to = "CountryCode")
   floorspace_pc <- floorspace / pop
 
-  # interpolate to yearly data, such that all years have the same weight in the smoothing
+  # interpolate linearly to yearly data, optional smoothing uses spline anyways
   floorspace_years <- getYears(floorspace_pc, as.integer = TRUE)
-  refScenario <- if ("SSP2" %in% scens) "SSP2" else scens[1]
-  lastHistYear <- toolLastCommonYear(floorspace_pc)
   floorspace_pc <- toolInterpolate(
     floorspace_pc,
     years = seq(floorspace_years[1], floorspace_years[length(floorspace_years)], 1),
-    type = "monotone"
-  )
-  # monotone cubic spline interpolation uses future values for interpolation, so scenarios need harmonization;
-  # fade over the grid interval after lastHistYear
-  floorspace_pc <- toolHarmonizeHistory(
-    floorspace_pc,
-    lastHistYear = lastHistYear,
-    refScenario = refScenario,
-    fadeLength = diff(floorspace_years)[floorspace_years == lastHistYear]
+    type = "linear"
   )
 
   # backcast before the first EDGE-B year with the EDGE-B regression (weights per capita);
@@ -64,6 +54,7 @@ calcCeFloorspace <- function(perCapita = FALSE, scenarios = "SSP2", collapse = T
   # smooth if requested
   if (smooth) {
     # smooth data while keeping the historical period identical across scenarios
+    refScenario <- if ("SSP2" %in% scens) "SSP2" else scens[1]
     floorspace_pc <- toolHistoricallyConsistentSmoothing(
       floorspace_pc,
       refScenario = refScenario,
@@ -99,7 +90,7 @@ calcCeFloorspace <- function(perCapita = FALSE, scenarios = "SSP2", collapse = T
   description <- paste0(
     "Floor area ", if (perCapita) "per capita " else "", "calculated from EDGE-B. ",
     "Data pre-1990 is backcast with the EDGE-B floor space regression on GDP per capita and population density. ",
-    "Interpolated using monotone cubic splines",
+    "Interpolated linearly to yearly data",
     smooth_suffix
   )
   scenario_note <- if (length(scenarios) == 1 && collapse) "" else ",Driver Scenario"

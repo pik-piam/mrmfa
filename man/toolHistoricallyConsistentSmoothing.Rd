@@ -21,10 +21,10 @@ toolHistoricallyConsistentSmoothing(
 
 \item{lastHistYear}{Integer or NULL. Last year considered historical. If
 NULL (default), it is detected automatically as the last year up to which
-all scenarios in \code{x} share identical values. If given, the historical
-period is forced up to this year and \code{refScenario} values are written
-there even where scenarios originally differ. Ignored if x contains a
-single scenario.}
+all scenarios in \code{x} share identical values (see \link{toolLastCommonYear}).
+If given, the historical period is forced up to this year and \code{refScenario}
+values are written there even where scenarios originally differ. Ignored if x
+contains a single scenario.}
 
 \item{refScenario}{Character. Name of the scenario whose smoothed values
 define the shared history (default "SSP2"). Must be located in 'scenario'
@@ -59,8 +59,8 @@ all scenarios. Plain per-scenario spline smoothing lets scenario-specific
 future data pull the fit inside the historical period, so smoothed
 historical values would otherwise differ between scenarios.
 After smoothing, all years up to \code{lastHistYear} are replaced in every
-scenario by the smoothed values of \code{refScenario}. To avoid a
-derivative discontinuity at the transition, each non-reference scenario is
+scenario by the smoothed values of \code{refScenario} (see \link{toolHarmonizeHistory}).
+To avoid a derivative discontinuity at the transition, each non-reference scenario is
 faded from the reference trajectory to its own trajectory over
 \code{fadeLength} years using the smootherstep polynomial
 \eqn{w(t) = 6t^5 - 15t^4 + 10t^3}, whose first and second derivatives

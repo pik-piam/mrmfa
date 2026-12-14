@@ -1,10 +1,10 @@
 #' WCA 2024 cement demand forecast in IAMC variables
 #'
-#' @description
 #' Return cement demand projections from Riley, I. (2024), WCA Long Term Forecast for Cement and
 #' Clinker Demand, World Cement Association. The values are hard-coded because the source is only
 #' available as PDF tables.
-#' \url{https://www.worldcementassociation.org/images/download-selector/Articles/WCA%20Whitepaper.pdf}
+#' \url{https://www.worldcementassociation.org/images/download-selector/Articles/WCA\%20Whitepaper.pdf}
+#'
 #' \itemize{
 #'   \item With \code{regional = FALSE}: global "Adjusted cement demand" (including clinker-free
 #'   cements) of the three scenarios (without BAU), Table 3, p. 9.

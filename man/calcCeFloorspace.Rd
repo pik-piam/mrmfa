@@ -27,6 +27,9 @@ calcCeFloorspace(
 \description{
 Floor space per capita of the EDGE-B regions is disaggregated to countries with weights
 from the EDGE-B floor space regression (see \link{calcCeFloorspaceWeightsEDGEB}).
+Before the first EDGE-B year, floor space per capita is backcast with the same regression:
+it is proportional to \code{gdppop^a * density^b} (residential) and \code{gdppop^a} (commercial),
+scaled to the first EDGE-B year of each country (see \link{toolBackcastByReference}).
 Absolute floor space is obtained by multiplying with the MFA population (see \link{calcCoPopulation}).
 }
 \author{
