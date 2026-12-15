@@ -16,7 +16,7 @@
 #' @author Bennet Weiss
 calcCeFloorspace <- function(perCapita = FALSE, scenarios = "SSP2", collapse = TRUE, smooth = FALSE, dof = 8) {
   # Read floor space per capita (m2/cap) from EDGE-Buildings on its native regions
-  mapping <- toolGetMapping("regionmappingEDGE.csv", type = "regional", where = "mredgebuildings",
+  mapping <- toolGetMapping("regionmappingEdgeBuildings.csv", type = "regional", where = "mrcommonsenergy",
                             returnPathOnly = TRUE)
   floorspace_pc <- calcOutput("Floorspace", scenario = scenarios, perCap = TRUE,
                               regionmapping = mapping, aggregate = "RegionCodeEUR_ETP")
