@@ -2,7 +2,7 @@
 #'
 #' @description
 #' Return steel or cement production from the IEA World Energy Outlook extended data, read with
-#' \code{mrremind::readIEA_WorldEnergyOutlook}. The variables "Industrial material production - Crude steel"
+#' \code{mrenergy::readIEA_WorldEnergyOutlook}. The variables "Industrial material production - Crude steel"
 #' and "Industrial material production - Cement" are used. The IEA reports production, so the data are
 #' returned only as production and not as demand. Historical values (2010, 2015, 2024, 2025)
 #' are copied to every scenario.
@@ -10,7 +10,7 @@
 #' The Net Zero Emissions by 2050 scenario is only published for the world and advanced economies. It is
 #' therefore returned only with \code{regional = FALSE}, as GLO. With \code{regional = TRUE}, the Current
 #' Policies and Stated Policies scenarios are returned for on region level disaggregated by
-#' \code{mrremind::convertIEA_WorldEnergyOutlook}: based on primary energy in 2014. Countries without data are
+#' \code{mrenergy::convertIEA_WorldEnergyOutlook}: based on primary energy in 2014. Countries without data are
 #' set to 0 so that regional and global sums can be calculated.
 #'
 #' @param subtype Character, material: \code{"steel"} or \code{"cement"}.
