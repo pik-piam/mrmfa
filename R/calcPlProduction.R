@@ -29,6 +29,7 @@
 #' @importFrom magclass dimSums getYears setYears getNames getNames<- getItems
 #' @importFrom magclass getSets<- collapseDim mbind new.magpie magpiesort
 calcPlProduction <- function() {
+  "!# @mainsource PlasticsEurope TextileExchange IRSG"
   # ---------------------------------------------------------------------------
   # Read the three country-level production series
   # ---------------------------------------------------------------------------

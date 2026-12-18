@@ -2,6 +2,8 @@
 #'
 #' @author Bennet Weiss
 calcCeClinkerRatio <- function() {
+  "!# @mainsource Andrew2019 Andrew2019Cement BACI"
+  "!# @sourcekeep calcCeCementProduction"
   ratio_GNR <- readSource("GNR", subtype = "clinker_ratio")
   # Production
   prod_cement <- calcOutput("CeCementProduction", aggregate = FALSE)

@@ -33,6 +33,7 @@
 #' }
 #' @importFrom magclass dimSums setItems mselect new.magpie getNames getSets getYears
 calcPlSectorPolymerSplit <- function(target_years = NULL) {
+  "!# @mainsource GaoCabrera2025"
 
   data <- calcOutput("PlGaoCabrera2025", aggregate = FALSE)
 

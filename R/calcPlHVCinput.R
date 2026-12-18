@@ -6,6 +6,8 @@
 #'        - "hvc_input_shares"
 #'        - "c4_input_shares"
 calcPlHVCinput <- function(subtype) {
+  "!# @mainsource LeviCullen"
+  "!# @sourcekeep calcPlCarbonContent"
   df <- readSource("LeviCullen", subtype = "HVCbyProcess", convert = FALSE) %>%
     as.data.frame() %>%
     rename("output" = "Data1", "input" = "Data2", "type" = "Data3", "coef" = "Value") %>%

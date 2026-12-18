@@ -13,6 +13,7 @@
 #' usually the last historical year of the cement model.
 #' @author Bennet Weiss
 calcCeUnoccupiedFloorspaceShare <- function(reference_year) {
+  "!# @mainsource Odyssee"
   floorspace <- calcOutput("CeFloorspace", aggregate = FALSE, smooth = TRUE)[, reference_year, ]
   weight <- collapseDim(floorspace, dim = 2)
   weight_residential <- weight[, , "Residential"]

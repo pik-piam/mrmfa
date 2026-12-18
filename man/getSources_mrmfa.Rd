@@ -12,6 +12,19 @@ and their respective bibtex entries in SOURCE_INFO.txt if available
 Saves a table with the calcFunctions, source names and bibtex keys as csv
 Saves all bibtex entries in a .bib file
 }
+\details{
+Sources are collected from the madrat dependency graph with the following rules,
+to exclude sources that only enter via weights or reference data:
+\itemize{
+  \item Other calcFunctions called in fullMFA are not followed, as their sources are listed separately.
+    The same applies to calcPopulation and calcGDP from mrdrivers.
+  \item Dependencies of read functions (i.e. calls in convert/correct/download functions) are not followed.
+  \item Flag \code{"!# @sourceexclude calcX"} in the body of a calcFunction: its call to calcX is not followed.
+  \item Flag \code{"!# @sourcekeep calcX"}: its call to calcX is followed, even if calcX is called in fullMFA.
+}
+Flag \code{"!# @mainsource SourceA SourceB"} in the body of a calcFunction marks its main sources,
+which are written to separate columns. Without this flag, all sources are main sources.
+}
 \author{
 Leonie Schweiger
 }

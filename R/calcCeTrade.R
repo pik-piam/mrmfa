@@ -45,6 +45,7 @@
 #' @importFrom magclass as.magpie getComment<-
 #'
 calcCeTrade <- function(subtype, category, HS = "92", target_years = NULL) {
+  "!# @mainsource BACI"
   # ----------------------------------------------------------------------------
   # Load data
   # ----------------------------------------------------------------------------

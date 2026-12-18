@@ -5,6 +5,18 @@
 #' Saves a table with the calcFunctions, source names and bibtex keys as csv
 #' Saves all bibtex entries in a .bib file
 #'
+#' Sources are collected from the madrat dependency graph with the following rules,
+#' to exclude sources that only enter via weights or reference data:
+#' \itemize{
+#'   \item Other calcFunctions called in fullMFA are not followed, as their sources are listed separately.
+#'     The same applies to calcPopulation and calcGDP from mrdrivers.
+#'   \item Dependencies of read functions (i.e. calls in convert/correct/download functions) are not followed.
+#'   \item Flag \code{"!# @@sourceexclude calcX"} in the body of a calcFunction: its call to calcX is not followed.
+#'   \item Flag \code{"!# @@sourcekeep calcX"}: its call to calcX is followed, even if calcX is called in fullMFA.
+#' }
+#' Flag \code{"!# @@mainsource SourceA SourceB"} in the body of a calcFunction marks its main sources,
+#' which are written to separate columns. Without this flag, all sources are main sources.
+#'
 #' @author Leonie Schweiger
 #'
 #' @importFrom tibble as_tibble_row
@@ -16,82 +28,98 @@
 getSources_mrmfa <- function() {
   # get mapping of parameters to calcFunctions in fullMFA
   mapping <- extract_calc_output_calls(fullMFA)
-  # get GDP sources to exclude for all but the common parameters (only used for weighting)
-  GDP_sources <- getSources("calcCoGDP")
+  calcs <- unique(mapping$CalcFunction)
 
-  rows <- list()
-  bibtex_list <- character(0)
+  graph <- getMadratGraph(packages = getConfig("packages"), globalenv = getConfig("globalenv"))
+  flags <- getSourceFlags(graph)
 
-  for (i in mapping$Filename) {
-    # get sources of calc function
-    sources <- getSources(mapping$CalcFunction[mapping$Filename == i])
-
-    if (nrow(sources) == 0) {
-      # add an empty row
-      rows[[length(rows) + 1]] <- list(
-        Filename = i,
-        CalcFunction = mapping$CalcFunction[mapping$Filename == i],
-        Source = "",
-        Bibtex = ""
-      )
-    } else {
-      for (j in sources$source) {
-        # skip GDP sources for non-common parameters
-        if (j %in% GDP_sources$source &
-          !(mapping$CalcFunction[mapping$Filename == i] %in% c("calcCoPopulation", "calcCoGDP"))) {
-          next
-        }
-        # get source folders and bibtex entries for each source
-        sourceFolder <- madrat:::getSourceFolder(j, subtype = NULL)
-        sourceFile <- find_source_info(sourceFolder)
-
-        bibtex_entries <- character(0)
-        bibtex_keys <- character(0)
-
-        if (file.exists(sourceFile)) {
-          # Read all text
-          sourceInfo <- paste(readLines(sourceFile, warn = FALSE), collapse = "\n")
-
-          # Extract all BibTeX entries
-          bibtex_entries <- extract_bib_entries_from_text(sourceInfo) # character vector
-          # Add BibTex entries to list of all BibTex entries
-          bibtex_list <- c(bibtex_list, bibtex_entries)
-
-          # Extract keys for each entry
-          bibtex_keys <- get_bibtex_key(bibtex_entries) # character vector
-        }
-
-        # Wrap keys in square brackets and join into a single string
-        bibtex_str <- if (length(bibtex_keys) == 0) "" else paste0("[@", bibtex_keys, "]", collapse = ", ")
-
-        # Add row
-        rows[[length(rows) + 1]] <- list(
-          Filename = i,
-          CalcFunction = mapping$CalcFunction[mapping$Filename == i],
-          Source = j,
-          Bibtex = bibtex_str
-        )
-      }
+  sources <- lapply(stats::setNames(nm = calcs), function(calc) {
+    boundaries <- calcs
+    if (!calc %in% c("calcCoPopulation", "calcCoGDP")) {
+      boundaries <- c(boundaries, "calcPopulation", "calcGDP")
     }
+    collectSources(calc, edges = graph, boundaries = boundaries,
+                   exclude = flags$sourceexclude, keep = flags$sourcekeep)
+  })
+
+  mainSources <- lapply(stats::setNames(nm = calcs), function(calc) {
+    flagged <- flags$mainsource[[calc]]
+    if (is.null(flagged)) {
+      return(sources[[calc]])
+    }
+    missing <- setdiff(flagged, sources[[calc]])
+    if (length(missing) > 0) {
+      warning("Main sources flagged in ", calc, " are not among its sources: ", paste(missing, collapse = ", "))
+    }
+    intersect(flagged, sources[[calc]])
+  })
+
+  # bibtex entries of each source from SOURCE_INFO.txt
+  bibtex <- lapply(stats::setNames(nm = unique(unlist(sources))), function(sourceName) {
+    sourceFile <- find_source_info(madrat:::getSourceFolder(sourceName, subtype = NULL))
+    if (is.na(sourceFile) || !file.exists(sourceFile)) {
+      return(character(0))
+    }
+    extract_bib_entries_from_text(paste(readLines(sourceFile, warn = FALSE), collapse = "\n"))
+  })
+  bibtexString <- function(sourceNames) {
+    keys <- unlist(lapply(bibtex[sourceNames], get_bibtex_key))
+    if (length(keys) == 0) "" else paste0("[@", keys, "]", collapse = ", ")
   }
 
-  # make dataframe from list
-  table <- bind_rows(lapply(rows, tibble::as_tibble_row))
-  # summarize dataframe by concatenating the sources, sourcefolders and bibtex entries for each calcFunction
-  table_final <- table %>%
-    group_by(.data$Filename) %>%
-    summarise(across(
-      everything(),
-      ~ {
-        vals <- .x[.x != "" & !is.na(.x)] # keep only non-empty values
-        if (length(vals) == 0) "" else paste(unique(vals), collapse = ", ")
-      }
-    ))
+  table <- do.call(rbind, lapply(seq_len(nrow(mapping)), function(i) {
+    calc <- mapping$CalcFunction[i]
+    main <- mainSources[[calc]]
+    other <- setdiff(sources[[calc]], main)
+    data.frame(
+      Filename = mapping$Filename[i],
+      CalcFunction = calc,
+      MainSource = paste(main, collapse = ", "),
+      MainBibtex = bibtexString(main),
+      Source = paste(other, collapse = ", "),
+      Bibtex = bibtexString(other)
+    )
+  }))
+  table <- table[order(table$Filename), ]
 
-  # export as csv file
-  write.csv(table_final, "mrmfa_sources.csv", row.names = FALSE)
-  # export bibtex list to .bib file, remove duplicates
-  writeLines(unique(bibtex_list), "mrmfa_sources.bib")
+  write.csv(table, "mrmfa_sources.csv", row.names = FALSE)
+  writeLines(unique(unlist(bibtex)), "mrmfa_sources.bib")
+}
+
+# Read madrat flags (e.g. "!# @mainsource SourceA") from the dependency graph,
+# with function names stripped of their package prefix
+getSourceFlags <- function(graph) {
+  flags <- attr(graph, "flags")[c("mainsource", "sourceexclude", "sourcekeep")]
+  flags <- lapply(flags, function(x) {
+    if (is.null(x)) {
+      return(list())
+    }
+    x <- lapply(x, function(entries) entries[entries != ""])
+    stats::setNames(x, sub("^.*:::", "", names(x)))
+  })
+  stats::setNames(flags, c("mainsource", "sourceexclude", "sourcekeep"))
+}
+
+# Collect all sources (read functions) the target function depends on.
+# edges: data.frame with columns "from" and "to" (madrat graph)
+# boundaries: functions which are not followed (except the target itself)
+# exclude, keep: named lists (calling function -> called functions) of edges to drop / to follow despite boundaries
+collectSources <- function(target, edges, boundaries, exclude = list(), keep = list()) {
+  edgeId <- function(from, to) paste(from, to, sep = "->")
+  .flaggedEdges <- function(flagList) {
+    unlist(lapply(names(flagList), function(caller) edgeId(flagList[[caller]], caller)))
+  }
+  ids <- edgeId(edges$from, edges$to)
+  isBlocked <- edges$from %in% setdiff(boundaries, target) & !(ids %in% .flaggedEdges(keep))
+  edges <- edges[!startsWith(edges$to, "read") & !(ids %in% .flaggedEdges(exclude)) & !isBlocked, ]
+
+  visited <- target
+  frontier <- target
+  while (length(frontier) > 0) {
+    frontier <- setdiff(edges$from[edges$to %in% frontier], visited)
+    visited <- c(visited, frontier)
+  }
+  sort(sub("^read", "", grep("^read", setdiff(visited, target), value = TRUE)))
 }
 
 # Get the SOURCE_INFO.txt from the newest version of the source folder
