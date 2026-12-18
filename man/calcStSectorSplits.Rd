@@ -7,7 +7,8 @@
 calcStSectorSplits(subtype)
 }
 \arguments{
-\item{subtype}{Income bin; either "high", "medium" or "low"}
+\item{subtype}{"high", "medium" or "low" (income bins, global), "regional" (country x year) or
+"regionalLimit" (global high-income limit of the regional fit)}
 }
 \description{
 Function to load steel sector splits for the six end uses of the steel MFA.
@@ -21,6 +22,13 @@ Institute and Spark Steel & Economy Research (see Metadata in File). See
 \link{readPauliuk2013} for preprocessing. The medium income split is an expert guess
 accounting for a higher construction share at medium GDP per capita, roughly based on the
 Indian Ministry of Steel's Green Steel report (2025).
+The subtypes "regional" and "regionalLimit" give country- and time-dependent splits and their
+high-income limit: national statistics (\link{readEndUseStatisticsNational}; parent sectors
+split with \link{toolStResolveParentEndUses}) are fitted on GDP per capita with
+\link{toolFitEndUseShares} (within estimator). Observed values are kept; other country-years
+follow the fit, shifted by the country deviation, which fades out with distance to the
+observations. The EU27/EU28 statistics enter the fit as one region with the population-weighted
+GDP per capita of the EU27 and the United Kingdom, whose shares all these countries receive.
 }
 \author{
 Merlin Jo Hosak, Jakob Duerrwaechter

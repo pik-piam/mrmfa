@@ -71,9 +71,8 @@ fullMFA <- function(rev = 0,
     calcOutput("StLifetimes", subtype = "Cooper2014", unit = "mean", file = "st_lifetime_mean.cs4r", aggregate = FALSE)
     calcOutput("StLifetimes", subtype = "Cooper2014", unit = "std", file = "st_lifetime_std.cs4r", aggregate = FALSE)
     calcOutput("StRecoveryRate", subtype = "WorldSteel", file = "st_recovery_rate.cs4r", aggregate = FALSE)
-    calcOutput("StSectorSplits", subtype = "high", file = "st_end_use_split_high_inco.cs4r", aggregate = FALSE)
-    calcOutput("StSectorSplits", subtype = "low", file = "st_end_use_split_low_inco.cs4r", aggregate = FALSE)
-    calcOutput("StSectorSplits", subtype = "medium", file = "st_end_use_split_medium_inco.cs4r", aggregate = FALSE)
+    calcOutput("StSectorSplits", subtype = "regional", file = "st_end_use_split.cs4r", years = start_historical:end_historical)
+    calcOutput("StSectorSplits", subtype = "regionalLimit", file = "st_end_use_split_limit.cs4r", aggregate = FALSE)
 
     # Static Parameters
     # calcOutput("StWorldSteelStaticParameters", subtype = "scrapInBOFrate", file = "st_scrap_in_bof_rate.cs4r", aggregate = FALSE)

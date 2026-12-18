@@ -1,0 +1,59 @@
+Region;Category;Item;Weight;Note
+EU;Residential building new;Residential;1;
+EU;Non-residential building new;Non-Residential;1;
+EU;Building renovation;Buildings;1;split pro rata between residential and non-residential buildings of the same breakdown
+EU;Civil engineering new;Civil Engineering;1;
+EU;Civil engineering renovation;Civil Engineering;1;
+EU;Unknown;drop;1;reallocated pro rata
+DEU;Residential construction;Residential;1;
+DEU;Non-residential construction;Non-Residential;1;
+DEU;Civil engineering;Civil Engineering;1;
+ESP;Building: residential;Residential;1;
+ESP;Building: housing;Residential;1;
+ESP;Building: non-residential;Non-Residential;1;
+ESP;Building: non-residential and collective use;Non-Residential;1;
+ESP;Building: renovation;Buildings;1;split pro rata between residential and non-residential buildings of the same breakdown
+ESP;Public works / civil works;Civil Engineering;1;
+ESP;Civil works;Civil Engineering;1;
+FRA;Buildings: single-family houses;Residential;1;
+FRA;Buildings: multi-family housing;Residential;1;
+FRA;Buildings: tertiary/services;Non-Residential;1;
+FRA;Buildings: industrial/agricultural;Non-Residential;1;
+FRA;Renovation;Buildings;1;split pro rata between residential and non-residential buildings of the same breakdown
+FRA;Engineering structures;Civil Engineering;1;
+FRA;Roads;Civil Engineering;1;
+FRA;Roads and utility networks;Civil Engineering;1;
+BRA;Residential buildings;Residential;1;
+BRA;Commercial/industrial buildings;Non-Residential;1;
+BRA;Infrastructure;Civil Engineering;1;
+KOR;Residential;Residential;1;model-based allocation of shipments (CERIK)
+KOR;Non-residential;Non-Residential;1;model-based allocation of shipments (CERIK)
+KOR;Civil engineering;Civil Engineering;1;model-based allocation of shipments (CERIK)
+USA;Residential Buildings: Improvements;Residential;1;
+USA;Residential Buildings: New Housing: Multi Family;Residential;1;
+USA;Residential Buildings: New Housing: Single Family;Residential;1;
+USA;Residential Buildings: New Housing Units: Multi Family;Residential;1;
+USA;Residential Buildings: New Housing Units: Single Family;Residential;1;
+USA;Nonresidential Buildings: Commercial;Non-Residential;1;
+USA;Nonresidential Buildings: Other Commercial;Non-Residential;1;
+USA;Nonresidential Buildings: Educational;Non-Residential;1;
+USA;Nonresidential Buildings: Health Care;Non-Residential;1;
+USA;Nonresidential Buildings: Hospitals, Institutions;Non-Residential;1;
+USA;Nonresidential Buildings: Lodging;Non-Residential;1;
+USA;Nonresidential Buildings: Hotels, Motels;Non-Residential;1;
+USA;Nonresidential Buildings: Manufacturing;Non-Residential;1;
+USA;Nonresidential Buildings: Industrial;Non-Residential;1;
+USA;Nonresidential Buildings: Office;Non-Residential;1;
+USA;Nonresidential Buildings: Religious;Non-Residential;1;
+USA;Farm Nonresidential;Non-Residential;1;
+USA;Public Construction: Buildings;Non-Residential;1;
+USA;Public Construction: Public Safety;Non-Residential;1;
+USA;Public Construction: Military/Public Security;Non-Residential;1;
+USA;Public Construction: Highways & Streets;Civil Engineering;1;
+USA;Public Construction: Sewage & Waste Disposal;Civil Engineering;1;
+USA;Public Construction: Sewer Systems;Civil Engineering;1;
+USA;Public Construction: Water Supply Systems;Civil Engineering;1;
+USA;Public Construction: Conservation;Civil Engineering;1;
+USA;Public Utility & Other;Civil Engineering;1;
+USA;Oil & Gas Wells;Civil Engineering;1;
+USA;Miscellaneous;drop;1;reallocated pro rata
