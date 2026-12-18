@@ -7,18 +7,21 @@
 calcStSectorSplits(subtype)
 }
 \arguments{
-\item{subtype}{Income bin; either "high" or "low"}
+\item{subtype}{Income bin; either "high", "medium" or "low"}
 }
 \description{
-Function to load steel sector splits data in the four main end-use sectors
-(construction, machinery, products, transport). Currently summarized data
-from Pauliuk et al. (2013) is used that is only available for the US in
-2004, India in 1995-1999 and the UK in 1960-65, 1970, 1974-79. These are
-based on the American Iron and Steel Institute, Spark Steel & Economy
-Research, the Iron and Steel Statistics Bureau and Dahlström et al. (2004)
-(see Metadata in File). See \link{readPauliuk2013} for
-preprocessing.
+Function to load steel sector splits for the six end uses of the steel MFA.
+The splits of the four main end-use sectors (construction, machinery, products,
+transport) are refined with global sub-shares from Cullen et al. (2012), see
+\link{toolStRefineEndUses} and \link{toolStEndUseSubShares}.
+
+The high and low income splits are summarized data from Pauliuk et al. (2013), available
+for the US in 2004 and India in 1995-1999. These are based on the American Iron and Steel
+Institute and Spark Steel & Economy Research (see Metadata in File). See
+\link{readPauliuk2013} for preprocessing. The medium income split is an expert guess
+accounting for a higher construction share at medium GDP per capita, roughly based on the
+Indian Ministry of Steel's Green Steel report (2025).
 }
 \author{
-Merlin Jo Hosak
+Merlin Jo Hosak, Jakob Duerrwaechter
 }

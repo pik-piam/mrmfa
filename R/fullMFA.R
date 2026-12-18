@@ -73,6 +73,7 @@ fullMFA <- function(rev = 0,
     calcOutput("StRecoveryRate", subtype = "WorldSteel", file = "st_recovery_rate.cs4r", aggregate = FALSE)
     calcOutput("StSectorSplits", subtype = "high", file = "st_end_use_split_high_inco.cs4r", aggregate = FALSE)
     calcOutput("StSectorSplits", subtype = "low", file = "st_end_use_split_low_inco.cs4r", aggregate = FALSE)
+    calcOutput("StSectorSplits", subtype = "medium", file = "st_end_use_split_medium_inco.cs4r", aggregate = FALSE)
 
     # Static Parameters
     # calcOutput("StWorldSteelStaticParameters", subtype = "scrapInBOFrate", file = "st_scrap_in_bof_rate.cs4r", aggregate = FALSE)

@@ -118,9 +118,19 @@ readBACI <- function(subtype, subset) {
     product_codes <- utils::read.csv(file.path(data_path, paste0("product_codes_HS", subset, "_", version, ".csv"))) %>%
       mutate(code_2 = as.integer(as.numeric(.data$code) / 10000))
     # read indirect steel trade product codes and respective steel share
+    # Transport shares of railway (86), aircraft (88) and ship (89) chapters are Other Transport, the
+    # rest Automotive. The Construction share is kept for both Buildings and Infrastructure, as the
+    # sector values only serve as weights normalised within each sector (see calcStTrade).
+    otherTransportChapters <- c(86, 88, 89)
     indirect <- read_excel(file.path("Steel_HSCodes", "Steel_HSCodes.xlsx")) %>%
-      mutate(steel_share = .data$`Steel Weight Share (%)` / 100) %>%
-      select(-"Steel Weight Share (%)")
+      mutate(
+        steel_share = .data$`Steel Weight Share (%)` / 100,
+        Buildings = .data$Construction,
+        Infrastructure = .data$Construction,
+        Automotive = ifelse(.data$HS %in% otherTransportChapters, 0, .data$Transport),
+        `Other Transport` = ifelse(.data$HS %in% otherTransportChapters, .data$Transport, 0)
+      ) %>%
+      select(-"Steel Weight Share (%)", -"Construction", -"Transport")
     codes <- switch(category,
       "direct" = product_codes %>%
         filter(
@@ -200,7 +210,7 @@ readBACI <- function(subtype, subset) {
         # for indirect steel trade, multiply quantity with steel share and split by category
         df_filtered <- df_filtered %>%
           tidyr::pivot_longer(
-            cols = c("Construction", "Transport", "Machinery", "Products"),
+            cols = c("Buildings", "Infrastructure", "Machinery", "Products", "Automotive", "Other Transport"),
             names_to = "sector", values_to = "share"
           ) %>%
           mutate(q = .data$q * .data$steel_share * .data$share) %>%
