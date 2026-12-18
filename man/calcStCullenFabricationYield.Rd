@@ -7,9 +7,11 @@
 calcStCullenFabricationYield()
 }
 \description{
-Function to load fabrication yield data from Cullen et al. (2012).
-Using the function \link{readCullen2012}.
+Function to load fabrication yield data from Cullen et al. (2012) for the six
+end uses of the steel MFA, using the function \link{readCullen2012}.
+The Automotive yield is the ratio of steel in end-use goods to steel in intermediate
+products of cars and trucks together.
 }
 \author{
-Merlin Jo Hosak
+Merlin Jo Hosak, Jakob Duerrwaechter
 }

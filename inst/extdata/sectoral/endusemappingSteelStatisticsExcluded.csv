@@ -1,0 +1,4 @@
+Region;Year;Source;Reason
+CHN;2020;Liaowang/Xinhua;only construction vs manufacturing
+CHN;2025;Liaowang/Xinhua;sector tonnages cover only part of consumption (no appliances, metal products, other)
+USA;all;USGS Mineral Commodity Summaries;classification not comparable with the AISI shipment table of the Minerals Yearbook

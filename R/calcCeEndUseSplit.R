@@ -6,7 +6,9 @@
 #' \enumerate{
 #'   \item Country data, in order of priority: CEMBUREAU 2023 (EU27 members except Germany),
 #'     VDZ 2021 (Germany), CRISIL FY21 and FY25 (India), SNIC 2010 (Brazil), Xi et al. (2016)
-#'     (China, average, constant over time) and Cao et al. (2017) for all digitised country series.
+#'     (China, average, constant over time), national statistics (\link{readEndUseStatisticsNational}:
+#'     USA, EU27, Germany, Spain, France, Brazil, Korea) and Cao et al. (2017) for all digitised
+#'     country series.
 #'   \item For countries with data, the years in between are interpolated linearly. Outside the data
 #'     range, the first (last) value is held constant.
 #'   \item Countries without data get a split that is linear in GDP per capita between India (mean of FY21 and FY25)
@@ -16,9 +18,17 @@
 #'     Xi et al. (2016) for China (average), for all countries.
 #' }
 #'
+#' With \code{subtype = "fit"}, steps 2 and 3 are replaced by \code{toolFitEndUseShares}: the shares
+#' of countries without data and of years outside the data range come from a fit of the additive
+#' log-ratios on log GDP per capita across countries (between estimator, as within-country changes
+#' follow housing cycles rather than GDP), shifted by the country's deviation from the fit, which
+#' is interpolated between data years and fades out with distance from them.
+#'
 #' @author Bennet Weiss
+#' @param subtype "interpolation" (default) or "fit", see details.
 #' @return List with magpie object of the split (region x year x end use) and metadata.
-calcCeEndUseSplit <- function() {
+calcCeEndUseSplit <- function(subtype = "interpolation") {
+  subtype <- match.arg(subtype, c("interpolation", "fit"))
   mainEndUses <- c("Residential", "Non-Residential", "Civil Engineering")
   eu27 <- toolGetMapping("regionmappingEU27asOne.csv", type = "regional", where = "mredgebuildings")
   eu27 <- eu27$CountryCode[eu27$RegionCode == "EUR"]
@@ -65,30 +75,45 @@ calcCeEndUseSplit <- function() {
     dimSums(xiChina[, , c("Commercial", "Industrial")], dim = 3), chinaSplit[, , "Non-Residential"]
   )
   data["CHN", , ] <- chinaSplit
+  # national statistics (PCA, CEMBUREAU and VDZ years not covered above, Oficemen, French cement bodies,
+  # SNIC 2019, CERIK); the EU27 aggregate is assigned to every member state except Germany, as for CEMBUREAU
+  national <- readSource("EndUseStatisticsNational", subtype = "cement", convert = FALSE)
+  data <- fillIfMissing(data, national, intersect(getItems(national, dim = 1), countries))
+  euMembers <- setdiff(eu27, "DEU")
+  nationalEu <- new.magpie(euMembers, getYears(national), mainEndUses, fill = NA)
+  for (country in euMembers) {
+    nationalEu[country, , ] <- setItems(national["EU27", , mainEndUses], dim = 1, country)
+  }
+  data <- fillIfMissing(data, nationalEu, euMembers)
   # Cao et al. (2017): all digitised region series are used (excl. ROW).
   # Note: Some series have unusually low residential shares (BGR, CZE, HUN, SWE, FSU: <= 14 %)
   data <- fillIfMissing(data, cao, getItems(cao, dim = 1))
 
-  # 2. interpolate between data years; outside the data range, hold the first (last) value constant
-  # (countries without data stay NA)
-  data <- toolInterpolate(data, type = "linear", extrapolate = TRUE)
-
-  # 3. countries without data: linear in GDP per capita between India and EU27
   gdppc <- calcOutput("CoGDP", perCapita = TRUE, scenarios = "SSP2", smooth = TRUE, aggregate = FALSE)
-  population <- calcOutput("CoPopulation", scenarios = "SSP2", smooth = TRUE, aggregate = FALSE)
   gdppc <- collapseDim(gdppc[countries, years, ], dim = 3)
-  euPopulation <- collapseDim(population[eu27, euReferenceYear, ], dim = 3)
-  gdppcEu <- sum(gdppc[eu27, euReferenceYear, ] * euPopulation) / sum(euPopulation)
-  gdppcIndia <- mean(as.numeric(gdppc["IND", indiaReferenceYears, ]))
-  # CEMBUREAU reports the EU27 aggregate, which the convert function assigns to every member state
-  splitEu <- collapseDim(cembureau["FRA", euReferenceYear, mainEndUses], dim = 1:2)
-  splitIndia <- collapseDim(magpply(crisil["IND", indiaReferenceYears, mainEndUses], mean, DIM = 2), dim = 1:2)
-  gdppcMean <- magpply(gdppc[, gdppcMeanYears, ], mean, DIM = 2)
-  gdpWeight <- (gdppcMean - gdppcIndia) / (gdppcEu - gdppcIndia)
-  gdpWeight[gdpWeight > 1] <- 1
-  gdpLine <- magpie_expand(splitIndia + gdpWeight * (splitEu - splitIndia), data)
-  noData <- is.na(data)
-  data[noData] <- gdpLine[noData]
+  if (subtype == "fit") {
+    # 2.-3. fit across countries on log GDP per capita, keeping the data
+    data <- toolFitEndUseShares(data, gdppc, estimator = "between")$shares
+  } else {
+    # 2. interpolate between data years; outside the data range, hold the first (last) value constant
+    # (countries without data stay NA)
+    data <- toolInterpolate(data, type = "linear", extrapolate = TRUE)
+
+    # 3. countries without data: linear in GDP per capita between India and EU27
+    population <- calcOutput("CoPopulation", scenarios = "SSP2", smooth = TRUE, aggregate = FALSE)
+    euPopulation <- collapseDim(population[eu27, euReferenceYear, ], dim = 3)
+    gdppcEu <- sum(gdppc[eu27, euReferenceYear, ] * euPopulation) / sum(euPopulation)
+    gdppcIndia <- mean(as.numeric(gdppc["IND", indiaReferenceYears, ]))
+    # CEMBUREAU reports the EU27 aggregate, which the convert function assigns to every member state
+    splitEu <- collapseDim(cembureau["FRA", euReferenceYear, mainEndUses], dim = 1:2)
+    splitIndia <- collapseDim(magpply(crisil["IND", indiaReferenceYears, mainEndUses], mean, DIM = 2), dim = 1:2)
+    gdppcMean <- magpply(gdppc[, gdppcMeanYears, ], mean, DIM = 2)
+    gdpWeight <- (gdppcMean - gdppcIndia) / (gdppcEu - gdppcIndia)
+    gdpWeight[gdpWeight > 1] <- 1
+    gdpLine <- magpie_expand(splitIndia + gdpWeight * (splitEu - splitIndia), data)
+    noData <- is.na(data)
+    data[noData] <- gdpLine[noData]
+  }
   if (anyNA(data)) stop("End-use split contains NA after filling.")
   if (!isTRUE(all.equal(data, toolCeNormalizeEndUseSplit(data)))) stop("End-use split is not normalized.")
 
@@ -108,12 +133,23 @@ calcCeEndUseSplit <- function() {
   weight[weight == 0] <- 1e-10
 
   unit <- "ratio"
+  filling <- if (subtype == "fit") {
+    paste(
+      "Country-years without data: fit of the additive log-ratios on log GDP per capita across countries,",
+      "shifted by the country deviation, interpolated between data years and fading out (20 a) outside them."
+    )
+  } else {
+    paste(
+      "Interpolated between data years; outside the data range, the last value kept constant.",
+      "Countries without data: linear in mean GDP per capita 2006-2025 between",
+      "India (CRISIL, mean of FY21 and FY25) and EU27 (CEMBUREAU 2023), constant over time."
+    )
+  }
   description <- paste(
     "Split of cement consumption into the end uses Residential, Commercial, Industrial and Civil Engineering.",
-    "Country data from CEMBUREAU (2025), VDZ (2022), CRISIL (2025), SNIC (2011), Xi et al. (2016) and",
-    "Cao et al. (2017), interpolated between data years; outside the data range, the last value kept constant.",
-    "Countries without data: linear in mean GDP per capita 2006-2025 between",
-    "India (CRISIL, mean of FY21 and FY25) and EU27 (CEMBUREAU 2023), constant over time.",
+    "Country data from CEMBUREAU (2025), VDZ (2022), CRISIL (2025), SNIC (2011), Xi et al. (2016),",
+    "national statistics (PCA, CEMBUREAU, VDZ, Oficemen, SFIC via The Shift Project, SNIC, CERIK) and",
+    "Cao et al. (2017).", filling,
     "Commercial/industrial split of non-residential buildings from Xi et al. (2016) for China."
   )
   note <- "dimensions: (Historical Time,Region,End Use,value)"

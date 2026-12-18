@@ -14,8 +14,10 @@ calcStLifetimes(subtype, unit)
 \item{unit}{'mean' to return mean lifetimes, 'std' to return standard deviation}
 }
 \description{
-Function to load steel lifetimes data in years.
+Function to load steel lifetimes data in years for the six end uses of the
+steel MFA. Cooper et al. (2014) give lifetimes for the four main end-use sectors; the
+refined end uses inherit the value of their parent sector, see \link{toolStRefineEndUses}.
 }
 \author{
-Merlin Jo Hosak
+Merlin Jo Hosak, Jakob Duerrwaechter
 }

@@ -6,22 +6,24 @@
 calcStIndirectTradeShares <- function() {
   x <- readSource("WorldSteelDigitised", subtype = "indirectTrade")
 
-  x <- add_columns(x, addnm = c("Construction", "Machinery", "Transport", "Products", "Total"), dim = "variable")
+  endUses <- c("Buildings", "Infrastructure", "Machinery", "Products", "Automotive", "Other Transport")
+  x <- add_columns(x, addnm = c(setdiff(endUses, "Automotive"), "Total"), dim = "variable")
 
-  # Construction is always zero
+  # Buildings and Infrastructure are not traded
   allZero <- magpply(x, function(y) all(is.na(y)), MARGIN = 1)
-  x[!allZero, , "Construction"] <- 0
+  x[!allZero, , "Buildings"] <- 0
+  x[!allZero, , "Infrastructure"] <- 0
 
   x[, , "Machinery"] <- x[, , "Mechanical Machinery"]
-  x[, , "Transport"] <- x[, , "Automotive"] + x[, , "Other transport"]
+  x[, , "Other Transport"] <- x[, , "Other transport"]
   x[, , "Products"] <- x[, , "Electrical Equipment"] + x[, , "Metal products"] + x[, , "Domestic appliances"]
-  x[, , "Total"] <- x[, , "Machinery"] + x[, , "Transport"] + x[, , "Products"]
+  x[, , "Total"] <- x[, , "Machinery"] + x[, , "Automotive"] + x[, , "Other Transport"] + x[, , "Products"]
 
-  x[, , "Machinery"] <- x[, , "Machinery"] / x[, , "Total"]
-  x[, , "Transport"] <- x[, , "Transport"] / x[, , "Total"]
-  x[, , "Products"] <- x[, , "Products"] / x[, , "Total"]
+  for (endUse in c("Machinery", "Products", "Automotive", "Other Transport")) {
+    x[, , endUse] <- x[, , endUse] / x[, , "Total"]
+  }
 
-  x <- x[, , c("Construction", "Machinery", "Products", "Transport")]
+  x <- x[, , endUses]
 
   return(list(
     x = x,

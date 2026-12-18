@@ -1,0 +1,131 @@
+Region;Category;Item;Weight;Note
+EU;Construction;Construction;1;
+EU;Structural steelworks;Construction;1;
+EU;Automotive;Automotive;1;
+EU;Automotive Industry;Automotive;1;
+EU;Mechanical Engineering;Machinery;1;
+EU;Mechanical engineering;Machinery;1;
+EU;Metalware;Products;1;
+EU;Metal Goods;Products;1;
+EU;Domestic appliances;Products;1;
+EU;Domestic Appliances;Products;1;
+EU;Tubes;Infrastructure;0.6;expert guess: line pipe and structural tubes vs mechanical tubes
+EU;Tubes;Machinery;0.4;expert guess: line pipe and structural tubes vs mechanical tubes
+EU;Other Transport;Other Transport;1;
+EU;Shipyards;Other Transport;1;
+EU;Miscellaneous;Products;1;
+EU;Other Sectors;Products;1;
+EU;Other sectors;Products;1;
+WLD;Building and infrastructure;Construction;1;
+WLD;Mechanical equipment;Machinery;1;
+WLD;Electrical equipment;Machinery;1;
+WLD;Automotive;Automotive;1;
+WLD;Metal products;Products;1;
+WLD;Domestic appliances;Products;1;
+WLD;Other transport;Other Transport;1;
+USA;Construction;Construction;1;
+USA;Automotive;Automotive;1;
+USA;Transportation (predominantly automotive);Transport;1;
+USA;Machinery;Machinery;1;
+USA;Machinery and equipment;Machinery;1;
+USA;Containers;Products;1;
+USA;Appliances;Products;1;
+USA;Rail;Other Transport;1;
+USA;Oil and gas;Infrastructure;1;
+USA;Energy;Infrastructure;1;
+USA;All others;Machinery;0.4;expert guess: includes steel for converting and processing (pipe and wire mills, forgings), which mostly ends in machinery and products
+USA;All others;Products;0.4;expert guess (see Machinery)
+USA;All others;Other Transport;0.1;expert guess (see Machinery); rail, aerospace and ships up to 2021
+USA;All others;Infrastructure;0.1;expert guess (see Machinery); oil and gas up to 2021
+USA;All other applications;Products;1;
+USA;Other applications;Products;1;
+USA;Service centers and distributors;drop;1;unallocated channel, reallocated pro rata
+USA;Service centers;drop;1;unallocated channel, reallocated pro rata
+USA;Steel service centers and distributors;drop;1;unallocated channel, reallocated pro rata
+USA;Converting end uses;drop;1;unallocated channel, reallocated pro rata
+USA;Steel for converting and processing;drop;1;unallocated channel, reallocated pro rata
+USA;Non-classified shipments;drop;1;unallocated, reallocated pro rata
+JPN;Construction: Building: Residence;Buildings;1;
+JPN;Construction: Building: Non-residence;Buildings;1;
+JPN;Construction: Civil Engineering: Bridge;Infrastructure;1;
+JPN;Construction: Civil Engineering: Tank;Infrastructure;1;
+JPN;Construction: Civil Engineering: Others (Public);Infrastructure;1;
+JPN;Construction: Civil Engineering: Others (Private);Infrastructure;1;
+JPN;Construction: Other Construction;Construction;1;
+JPN;Automobiles;Automotive;1;
+JPN;Shipbuilding & marine equipment;Other Transport;1;
+JPN;Railway rolling stocks;Other Transport;1;
+JPN;Other transport equipment;Other Transport;1;
+JPN;Industrial machinery & equipment;Machinery;1;
+JPN;Electrical machinery & equipment;Machinery;1;
+JPN;Home & office appliances;Products;1;
+JPN;Containers;Products;1;
+JPN;Others;Products;1;
+JPN;For dealers;drop;1;unallocated channel, reallocated pro rata
+JPN;For further processing;drop;1;unallocated channel, reallocated pro rata
+JPN;Unknown;drop;1;unallocated, reallocated pro rata
+JPN;Exports;drop;1;not domestic use
+BRA;Civil construction;Construction;1;
+BRA;Automotive;Automotive;1;
+BRA;Capital goods - Road transport;Automotive;1;truck and bus bodies, trailers
+BRA;Capital goods - Naval;Other Transport;1;
+BRA;Capital goods - Railway;Other Transport;1;
+BRA;Capital goods - Agricultural;Machinery;1;
+BRA;Capital goods - Mechanical;Machinery;1;
+BRA;Capital goods - Electrical and electronic;Machinery;1;
+BRA;Household and commercial appliances;Products;1;
+BRA;Packaging and containers;Products;1;
+BRA;Other sectors;Products;1;
+BRA;Small-diameter welded tubes (d<7in);Construction;0.5;expert guess: scaffolding and structural use vs furniture and other products
+BRA;Small-diameter welded tubes (d<7in);Products;0.5;expert guess (see Construction)
+IND;Building & Construction;Buildings;1;
+IND;Housing and Construction;Buildings;1;
+IND;Construction;BuildingsIfInfrastructure;1;Buildings if the same breakdown reports Infrastructure, else Construction
+IND;Construction and infrastructure;Construction;1;
+IND;Infrastructure;Infrastructure;1;
+IND;Infrastructure development;Infrastructure;1;
+IND;Automobile;Automotive;1;
+IND;Automotives;Automotive;1;
+IND;Automobile industry;Automotive;1;
+IND;Engineering & Packaging;Machinery;0.6;expert guess: engineering vs packaging
+IND;Engineering & Packaging;Products;0.4;expert guess (see Machinery)
+IND;Engineering and Packaging;Machinery;0.6;expert guess: engineering vs packaging
+IND;Engineering and Packaging;Products;0.4;expert guess (see Machinery)
+IND;Engineering and packaging;Machinery;0.6;expert guess: engineering vs packaging
+IND;Engineering and packaging;Products;0.4;expert guess (see Machinery)
+IND;Engineering, appliances and packaging;Machinery;0.5;expert guess: engineering vs appliances and packaging
+IND;Engineering, appliances and packaging;Products;0.5;expert guess (see Machinery)
+IND;Defence;Other Transport;0.5;expert guess: ships and vehicles vs equipment
+IND;Defence;Machinery;0.5;expert guess (see Other Transport)
+IND;Other sectors;Products;1;
+KOR;Construction;Construction;1;
+KOR;Automobiles;Automotive;1;
+KOR;Shipbuilding;Other Transport;1;
+KOR;Electrical and electronics;Machinery;1;
+KOR;General machinery;Machinery;1;
+KOR;Fabricated metals;Products;1;
+KOR;Others;Products;1;
+KOR;Direct to end users (real demand);drop;1;sales channel
+KOR;Distribution;drop;1;sales channel
+KOR;Secondary processing;drop;1;sales channel
+MEX;Construction;Construction;1;
+MEX;Automotive;Automotive;1;
+MEX;Mechanical machinery;Machinery;1;
+MEX;Metal products;Products;1;
+MEX;Other transport equipment;Other Transport;1;
+CHN;Construction;BuildingsIfInfrastructure;1;Buildings if the same breakdown reports Infrastructure, else Construction
+CHN;Infrastructure;Infrastructure;1;
+CHN;Real estate (subset of construction);drop;1;subset of another category
+CHN;Urban residential construction;drop;1;subset of another category
+CHN;Machinery;Machinery;1;
+CHN;Automobile;Automotive;1;
+CHN;Transport;Transport;1;
+CHN;Rail, shipping and fuel;Other Transport;0.5;expert guess: rail and ships vs fuel pipelines
+CHN;Rail, shipping and fuel;Infrastructure;0.5;expert guess (see Other Transport)
+CHN;Shipbuilding;Other Transport;1;
+CHN;Home appliance;Products;1;
+CHN;Durable Goods;Products;1;
+CHN;Bicycles and motorcycles;Automotive;1;
+CHN;Energy;Infrastructure;1;
+CHN;Manufacturing;drop;1;aggregate of all non-construction sectors; breakdown excluded
+CHN;Other;Products;1;

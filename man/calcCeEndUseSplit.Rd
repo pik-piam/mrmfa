@@ -4,7 +4,10 @@
 \alias{calcCeEndUseSplit}
 \title{Calculates how cement consumption is split into end uses}
 \usage{
-calcCeEndUseSplit()
+calcCeEndUseSplit(subtype = "interpolation")
+}
+\arguments{
+\item{subtype}{"interpolation" (default) or "fit", see details.}
 }
 \value{
 List with magpie object of the split (region x year x end use) and metadata.
@@ -17,7 +20,9 @@ Civil Engineering for each country and historical year.
 \enumerate{
   \item Country data, in order of priority: CEMBUREAU 2023 (EU27 members except Germany),
     VDZ 2021 (Germany), CRISIL FY21 and FY25 (India), SNIC 2010 (Brazil), Xi et al. (2016)
-    (China, average, constant over time) and Cao et al. (2017) for all digitised country series.
+    (China, average, constant over time), national statistics (\link{readEndUseStatisticsNational}:
+    USA, EU27, Germany, Spain, France, Brazil, Korea) and Cao et al. (2017) for all digitised
+    country series.
   \item For countries with data, the years in between are interpolated linearly. Outside the data
     range, the first (last) value is held constant.
   \item Countries without data get a split that is linear in GDP per capita between India (mean of FY21 and FY25)
@@ -26,6 +31,12 @@ Civil Engineering for each country and historical year.
   \item Non-Residential is split into Commercial and Industrial with the industrial share of
     Xi et al. (2016) for China (average), for all countries.
 }
+
+With \code{subtype = "fit"}, steps 2 and 3 are replaced by \code{toolFitEndUseShares}: the shares
+of countries without data and of years outside the data range come from a fit of the additive
+log-ratios on log GDP per capita across countries (between estimator, as within-country changes
+follow housing cycles rather than GDP), shifted by the country's deviation from the fit, which
+is interpolated between data years and fades out with distance from them.
 }
 \author{
 Bennet Weiss

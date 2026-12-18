@@ -12,9 +12,11 @@ calcStRecoveryRate(subtype)
 \link{readWorldSteelParameters} for details.}
 }
 \description{
-Function to load steel recovery rate data in the four main end-use sectors
-(construction, machinery, products, transport).
+Function to load steel recovery rate data for the six end uses of the steel MFA.
+The data is given for the four main end-use sectors (construction, machinery, products,
+transport); the refined end uses inherit the value of their parent sector (assumption),
+see \link{toolStRefineEndUses}.
 }
 \author{
-Merlin Jo Hosak
+Merlin Jo Hosak, Jakob Duerrwaechter
 }

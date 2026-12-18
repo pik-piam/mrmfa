@@ -1,10 +1,12 @@
 #' calculate Steel Recovery Rate
 #'
-#' @author Merlin Jo Hosak
+#' @author Merlin Jo Hosak, Jakob Duerrwaechter
 
 #' @description
-#' Function to load steel recovery rate data in the four main end-use sectors
-#' (construction, machinery, products, transport).
+#' Function to load steel recovery rate data for the six end uses of the steel MFA.
+#' The data is given for the four main end-use sectors (construction, machinery, products,
+#' transport); the refined end uses inherit the value of their parent sector (assumption),
+#' see \link{toolStRefineEndUses}.
 
 #' @param subtype Subtype of steel recovery rate data to load. Currently only
 #' 'WorldSteel' is available, see
@@ -15,13 +17,17 @@ calcStRecoveryRate <- function(subtype) {
   switchboard <- list(
     "WorldSteel" = function() {
       ws <- readSource("WorldSteelParameters", subtype = "recoveryRate")
+      ws <- toolStRefineEndUses(ws)
 
       final <- list(
         x = ws,
         weight = NULL,
         unit = 1,
         isocountries = FALSE,
-        description = "World Steel Association steel scrap recovery rate",
+        description = paste(
+          "World Steel Association steel scrap recovery rate.",
+          "Refined end uses inherit the value of their parent sector (assumption)."
+        ),
         note = "dimensions: (End Use,value)"
       )
 
