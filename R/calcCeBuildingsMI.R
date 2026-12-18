@@ -3,6 +3,7 @@
 #' @author Bennet Weiss
 #' @param subtype Material subtype. Possible values are "concrete", "steel", "plastics".
 calcCeBuildingsMI <- function(subtype = "concrete") {
+  "!# @sourceexclude calcCeFloorspaceGEM"
   x <- readSource("RASMI", subtype)
   x <- x / 1000 # convert kg to t
   # MI of 0 for Other Structure: earth, metal (except steel), informal and other materials

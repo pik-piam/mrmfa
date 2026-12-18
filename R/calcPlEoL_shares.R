@@ -17,6 +17,7 @@
 #' @importFrom data.table first
 #'
 calcPlEoL_shares <- function(subtype) {
+  "!# @mainsource OECD_Plastic"
   # ---------------------------------------------------------------------------
   # Calculate EoL shares from OECD data
   # - OECD data (1990–2019)

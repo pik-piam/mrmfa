@@ -50,6 +50,7 @@ calcStTrade <- function(
   include_intra_regional = FALSE,
   target_years = NULL
 ) {
+  "!# @mainsource WorldSteelDatabase WorldSteelDigitised"
   if (category == "manufactured") {
     note <- "dimensions: (Historical Time,Region,End Use,value)"
   } else {

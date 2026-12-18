@@ -20,6 +20,7 @@
 #'
 #' @author Merlin Jo Hosak
 calcStScrapConsumption <- function(subtype) {
+  "!# @mainsource WorldSteelDigitised"
   # internal helper functions ----
 
   .forecastEUData <- function(scAssumptions) {
