@@ -20,8 +20,9 @@ calcStDRIData <- function(subtype) {
 
   steelProduction <- calcOutput("StProduction", aggregate = FALSE)
 
-  # Backcast DRI production based on steel production
+  # Back- and forecast DRI data based on steel production
   final <- toolBackcastByReference(driData, steelProduction)
+  final <- toolBackcastByReference(final, steelProduction, doForecast = TRUE)
 
   result <- list(
     x = final,

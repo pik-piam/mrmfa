@@ -8,6 +8,7 @@ import(magclass)
 import(mrcommonsenergy)
 import(mrdrivers)
 import(mredgebuildings)
+import(mrenergy)
 import(mrindustry)
 importFrom(data.table,first)
 importFrom(dplyr,

@@ -121,9 +121,10 @@ calcStScrapConsumption <- function(subtype) {
     "assumptions" = function() {
       # assume backcast with production and forecast with BIR data
 
-      # backcast recent data with production (basically assumes constant production share) ----
+      # back- and forecast recent data with production (basically assumes constant production share) ----
       production <- calcOutput("StProduction", aggregate = FALSE)
-      scAssumptions <- toolBackcastByReference(scLinear, production, doMakeZeroNA = TRUE)
+      scAssumptions <- toolBackcastByReference(scLinear, production)
+      scAssumptions <- toolBackcastByReference(scAssumptions, production, doForecast = TRUE, doMakeZeroNA = TRUE)
 
       # forecast EU with EU data ----
       scAssumptions <- .forecastEUData(scAssumptions)

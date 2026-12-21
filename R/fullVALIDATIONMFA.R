@@ -64,15 +64,82 @@ fullVALIDATIONMFA <- function(rev = 0, runSections = NULL) {
 
   runSection <- function(name) name %in% runSections
 
-  if (runSection("steel")) {}
+  if (runSection("steel")) {
+    # DEMAND ----
+    # Arp et al. 2026 (IMAGE) steel demand ("Material Demand|..."), regional.
+    # Scenarios: SSP2 Baseline, Climate Policy, Resource Efficiency bottom-up, Resource Efficiency total.
+    calcOutput(
+      type = "CoArp2026", subtype = "steel", file = valfile,
+      aggregate = columnsForAggregation, append = TRUE,
+      warnNA = FALSE, try = FALSE,
+      writeArgs = list(model = "Arp et al 2026")
+    )
 
-  if (runSection("cement")) {}
+    # PRODUCTION ----
+    # IEA World Energy Outlook 2026 steel production ("Production|..."), global scenario and regional scenarios.
+    # Scenarios: Net Zero Emissions by 2050 (global only), Current Policies and Stated Policies (regional only).
+    calcOutput(
+      type = "CoProductionIEAWEO", subtype = "steel", file = valfile,
+      aggregate = FALSE, append = TRUE,
+      warnNA = FALSE, try = FALSE,
+      writeArgs = list(model = "IEA WEO 2026")
+    )
+    calcOutput(
+      type = "CoProductionIEAWEO", subtype = "steel", regional = TRUE, file = valfile,
+      aggregate = columnsForAggregation, append = TRUE,
+      warnNA = FALSE, try = FALSE,
+      writeArgs = list(model = "IEA WEO 2026")
+    )
+  }
+
+  if (runSection("cement")) {
+    # DEMAND ----
+    # Arp et al. 2026 (IMAGE) cement demand ("Material Demand|..."), regional.
+    # Scenarios: SSP2 Baseline, Climate Policy, Resource Efficiency bottom-up, Resource Efficiency total.
+    calcOutput(
+      type = "CoArp2026", subtype = "cement", file = valfile,
+      aggregate = columnsForAggregation, append = TRUE,
+      warnNA = FALSE, try = FALSE,
+      writeArgs = list(model = "Arp et al 2026")
+    )
+
+    # WCA 2024 cement demand ("Material Demand|..."), global scenarios and regional BAU.
+    # Scenarios: Scenario 1-3 (global only), BAU (regional only).
+    calcOutput(
+      type = "CeWCA2024", file = valfile,
+      aggregate = FALSE, append = TRUE,
+      warnNA = FALSE, try = FALSE,
+      writeArgs = list(model = "WCA 2024")
+    )
+    calcOutput(
+      type = "CeWCA2024", regional = TRUE, file = valfile,
+      aggregate = columnsForAggregation, append = TRUE,
+      warnNA = FALSE, try = FALSE,
+      writeArgs = list(model = "WCA 2024")
+    )
+
+    # PRODUCTION ----
+    # IEA World Energy Outlook 2026 cement production ("Production|..."), global scenario and regional scenarios.
+    # Scenarios: Net Zero Emissions by 2050 (global only), Current Policies and Stated Policies (regional only).
+    calcOutput(
+      type = "CoProductionIEAWEO", subtype = "cement", file = valfile,
+      aggregate = FALSE, append = TRUE,
+      warnNA = FALSE, try = FALSE,
+      writeArgs = list(model = "IEA WEO 2026")
+    )
+    calcOutput(
+      type = "CoProductionIEAWEO", subtype = "cement", regional = TRUE, file = valfile,
+      aggregate = columnsForAggregation, append = TRUE,
+      warnNA = FALSE, try = FALSE,
+      writeArgs = list(model = "IEA WEO 2026")
+    )
+  }
 
   if (runSection("plastic")) {
     # Pottinger 2024 plastics material flows (all scenarios) ----
     calcOutput(
       type = "PlPottinger", subtype = "all", file = valfile,
-      aggregate = columnsForAggregation, append = FALSE,
+      aggregate = columnsForAggregation, append = TRUE,
       warnNA = FALSE, try = FALSE,
       writeArgs = list(model = "Pottinger et al 2024")
     )
