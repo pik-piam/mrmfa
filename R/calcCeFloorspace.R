@@ -60,7 +60,8 @@ calcCeFloorspace <- function(perCapita = FALSE, scenarios = "SSP2", collapse = T
       refScenario = refScenario,
       dof = dof,
       # data beyond 2100 is not smoothed due to low data quality, but joined continuously
-      lastSmoothedYear = 2100
+      lastSmoothedYear = 2100,
+      log = TRUE
     )
   }
 

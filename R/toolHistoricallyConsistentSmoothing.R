@@ -46,6 +46,15 @@
 #' @param joinFadeLength Integer > 0. Number of years after
 #' \code{lastSmoothedYear} over which the later years return to the unsmoothed
 #' data. Ignored if \code{lastSmoothedYear} is NULL.
+#' @param log Logical. If TRUE, smoothing (including the fades and the join
+#' after \code{lastSmoothedYear}) is done on the natural
+#' logarithm of \code{x} and the result is transformed back. This keeps the
+#' result strictly positive and avoids that the spline undershoots ahead of
+#' steep relative growth, e.g. an exponential rise from a low level.
+#' Requires all values of \code{x} to be positive. Note that
+#' \link[madrat]{toolTimeSpline} clips negative fits to 0 if its input has no
+#' negative values, so in log space values are then clipped to 1 instead of 0.
+#' Default FALSE.
 #' @param verbose Logical. If TRUE, print informational messages (e.g. the
 #' automatically detected last historical year). Default FALSE.
 #' @param ... Further arguments (e.g. peggedYears, anchorFactor) passed to
@@ -60,9 +69,22 @@ toolHistoricallyConsistentSmoothing <- function(
   dof = 8,
   lastSmoothedYear = NULL,
   joinFadeLength = 20,
+  log = FALSE,
   verbose = FALSE,
   ...
 ) {
+  if (log) {
+    if (anyNA(x) || any(x <= 0)) {
+      stop("log = TRUE requires all values of x to be positive and not NA.")
+    }
+    smoothed <- toolHistoricallyConsistentSmoothing(
+      base::log(x),
+      lastHistYear = lastHistYear, refScenario = refScenario, fadeLength = fadeLength, dof = dof,
+      lastSmoothedYear = lastSmoothedYear, joinFadeLength = joinFadeLength, log = FALSE, verbose = verbose, ...
+    )
+    return(exp(smoothed))
+  }
+
   # replace the years after smoothedYears in smoothed by the unsmoothed data, corrected by the
   # deviation of smoothed from unsmoothed level and slope (backward difference) in the last smoothed year
   joinContinuously <- function(smoothed, raw, smoothedYears, fadeLength) {

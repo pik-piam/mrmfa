@@ -64,12 +64,15 @@ calcCoGDP <- function(perCapita = FALSE, scenarios = "SSP2", collapse = TRUE, sm
 
   if (smooth) {
     # smooth data and interpolate missing data
+    # smooth in log space: GDP grows roughly exponentially, and a spline in the original space
+    # has troubles fitting the data well around the point of where the "boom" started
     gdp <- toolHistoricallyConsistentSmoothing(
       gdp,
       refScenario = if ("SSP2" %in% getItems(gdp, dim = "scenario")) "SSP2" else getItems(gdp, dim = "scenario")[1],
       dof = dof,
       # data beyond 2100 is not smoothed due to low data quality, but joined continuously
-      lastSmoothedYear = 2100
+      lastSmoothedYear = 2100,
+      log = TRUE
     )
   }
 

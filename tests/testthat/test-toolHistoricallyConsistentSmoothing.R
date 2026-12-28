@@ -226,3 +226,9 @@ test_that("invalid lastSmoothedYear and joinFadeLength raise errors", {
   expect_error(toolHistoricallyConsistentSmoothing(x, lastSmoothedYear = 2100, joinFadeLength = 0), "joinFadeLength")
   expect_error(toolHistoricallyConsistentSmoothing(x, lastSmoothedYear = 1950), "At least two years")
 })
+
+test_that("log smoothing rejects non-positive values", {
+  x <- makeTestData()
+  x["DEU", 1960, "SSP2"] <- 0
+  expect_error(toolHistoricallyConsistentSmoothing(x, log = TRUE), "positive")
+})

@@ -47,7 +47,8 @@ calcCoPopulation <- function(scenarios = "SSP2", collapse = TRUE, smooth = FALSE
       refScenario = if ("SSP2" %in% getItems(pop, dim = "scenario")) "SSP2" else getItems(pop, dim = "scenario")[1],
       dof = dof,
       # data beyond 2100 is not smoothed due to low data quality, but joined continuously
-      lastSmoothedYear = 2100
+      lastSmoothedYear = 2100,
+      log = TRUE
     )
   }
 
