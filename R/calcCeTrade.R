@@ -1,9 +1,10 @@
 #' Calculate cement/clinker trade data (imports and exports).
-#' Based on bilateral BACI data (1995-2023).
+#' Based on bilateral BACI data (from 1995, excluding the incomplete most recent year).
 #' Intra-regional trade is filtered out during aggregation.
 #' Extended to 'target_years' by backcasting using
-#' cement production, GDP, shipping costs and USGS trade data (for US only) as proxy.
+#' cement production, GDP (cement trade only), shipping costs and USGS trade data (for US only) as proxy.
 #' Clinker trade is linearly faded out between 1970 and 1950.
+#' Clinker trade of China is forecasted with the ratio to the reference of the last BACI year only.
 #'
 #' @param subtype Character string specifying the scope
 #'        - Imports
@@ -56,6 +57,9 @@ calcCeTrade <- function(subtype, category, HS = "92", target_years = NULL) {
   df <- df %>% filter(!.data$importer %in% unknown_countries, !.data$exporter %in% unknown_countries)
   df <- df[, c("t", "importer", "exporter", "value")]
 
+  # most recent BACI year is usually incomplete: drop it, the forecast in the aggregation fills it
+  df <- df[df$t <= toolLastCompleteBACIYear(df$t), ]
+
   # ----------------------------------------------------------------------------
   # Do what usually happens in convert function
   # ----------------------------------------------------------------------------
@@ -80,18 +84,29 @@ calcCeTrade <- function(subtype, category, HS = "92", target_years = NULL) {
   # Aggregation to avoid intra-regional trade
   # ----------------------------------------------------------------------------
 
-  # construct reference for backcasting based on production/gdp and shipping costs.
-  # Note: reference has region-specific units.
+  # construct reference for backcasting based on production/gdp and shipping costs,
+  # expressed in tonnes of trade.
 
   # cement production data as base reference
-  production_reference <- calcOutput("CeBinderProduction", subtype = "cement", aggregate = FALSE, years = target_years)
+  production_reference <- calcOutput("CeCementProduction", aggregate = FALSE, years = target_years)
   reference <- production_reference
   target_years <- getYears(production_reference, as.integer = TRUE)
 
-  # complement base reference with GDP data where in regions without production
+  # complement base reference with GDP data where in regions without production.
+  # GDP is converted to cement-equivalents with the yearly global cement intensity of GDP.
+  # China is excluded as its construction boom (and potential decline) would dominate the global intensity.
+  # Not for clinker: without cement production, there is no use for imported clinker.
   gdp_reference <- calcOutput("CoGDP", aggregate = FALSE, years = target_years)
   zero_prod_regions <- getItems(production_reference[dimSums(production_reference, dim = c(2, 3)) == 0, , ], dim = 1)
-  reference[zero_prod_regions, ] <- gdp_reference[zero_prod_regions, ]
+  intensity_regions <- setdiff(getItems(production_reference, dim = 1), "CHN")
+  cement_intensity <- (
+    dimSums(production_reference[intensity_regions, , ], dim = c(1, 3))
+    / dimSums(gdp_reference[intensity_regions, , ], dim = c(1, 3))
+  )
+  gdp_cement_reference <- gdp_reference[, target_years, ] * cement_intensity
+  if (category == "cement") {
+    reference[zero_prod_regions, ] <- gdp_cement_reference[zero_prod_regions, ]
+  }
 
   # add global shipping cost to base reference as bulk trade generally got cheaper over time
   shipping_cost <- readSource("OWID", subtype = "shipping_costs")
@@ -112,10 +127,16 @@ calcCeTrade <- function(subtype, category, HS = "92", target_years = NULL) {
   shipping_cost <- toolTimeSpline(shipping_cost, dof = 10)
   reference <- reference / shipping_cost
 
+  # transform reference (t production / shipping cost index) to tonnes of trade:
+  # use the global ratio of BACI trade to the reference over BACI years
+  trade_ratio <- dimSums(x, dim = c(1, 2, 3)) / dimSums(reference[, getYears(x), ], dim = c(1, 2, 3))
+  reference <- reference * trade_ratio
+
   # replace US reference with total clinker + cement trade data from USGS
+  # Note: This slightly overweights the US in custom regional aggregations that combine the US with other countries.
   us_reference <- readSource("USGSDS140", subtype = subtype)["USA", ]
-  us_reference <- toolBackcastByReference(us_reference, production_reference["USA", ], doForecast = FALSE)
-  us_reference <- toolBackcastByReference(us_reference, production_reference["USA", ], doForecast = TRUE)
+  us_reference <- toolBackcastByReference(us_reference, reference["USA", ], doForecast = FALSE)
+  us_reference <- toolBackcastByReference(us_reference, reference["USA", ], doForecast = TRUE)
   us_reference <- us_reference[, target_years, ]
   reference["USA", ] <- us_reference
 
@@ -133,12 +154,24 @@ calcCeTrade <- function(subtype, category, HS = "92", target_years = NULL) {
     reference <- reference * clinker_trade_factor
   }
 
-  .customAggregate <- function(x, rel, reference, flow_label, target_years) {
+  # separate reference for forecasting: zero production does not mean zero cement imports.
+  # Not for clinker: without cement production, there is no use for imported clinker.
+  forecast_reference <- reference
+  if (category == "cement") {
+    forecast_reference[forecast_reference == 0] <- NA
+    forecast_reference <- toolBackcastByReference(forecast_reference, gdp_cement_reference, doForecast = TRUE)
+  }
+
+  # Forecast regions with last ratio where we have confidence in the trend.
+  last_ratio_regions <- if (category == "clinker") "CHN" else NULL
+
+  .customAggregate <- function(x, rel, reference, forecast_reference, flow_label, target_years, last_ratio_regions) {
     # aggregate to regions filtering out intra-regional trade
     x <- toolAggregateBilateralTrade(x, rel, flow_label)
 
     # aggregate/disaggregate reference to regions given by regionmapping
     ref <- toolAggregate(reference, rel = rel)
+    forecast_ref <- toolAggregate(forecast_reference, rel = rel)
 
     # if some of the regions are missing in x due to the manual aggregation,
     # fill with NA to match all the ref regions
@@ -148,8 +181,16 @@ calcCeTrade <- function(subtype, category, HS = "92", target_years = NULL) {
     }
 
     # Forecasting AND backcasting of x.
-    x <- toolBackcastByReference(x, ref, doForecast = FALSE)
-    x <- toolBackcastByReference(x, ref, doForecast = TRUE)
+    # Use median ratio for robustness against spikes in trade data to preserve recent trends)
+    x <- toolBackcastByReference(x, ref, maxN = 10, ratioMethod = "median", doForecast = FALSE)
+    last_ratio_regions <- intersect(last_ratio_regions, getItems(x, dim = 1))
+    forecast <- toolBackcastByReference(x, maxN = 5, forecast_ref, ratioMethod = "median", doForecast = TRUE)
+    if (length(last_ratio_regions) > 0) {
+      forecast[last_ratio_regions, , ] <- toolBackcastByReference(
+        x[last_ratio_regions, , ], forecast_ref[last_ratio_regions, , ], maxN = 1, doForecast = TRUE
+      )
+    }
+    x <- forecast
 
     # cut x to target years
     x <- x[, target_years, ]
@@ -161,7 +202,7 @@ calcCeTrade <- function(subtype, category, HS = "92", target_years = NULL) {
   # Return results
   # ---------------------------------------------------------------------------
   description <- sprintf(
-    "%s %s (1900-2023) based on BACI data (>=1995),
+    "%s %s based on BACI data (>=1995, excluding the incomplete most recent year),
     backcasted using cement production,gdp, shipping costs and USGS trade data.",
     category, subtype
   )
@@ -171,8 +212,12 @@ calcCeTrade <- function(subtype, category, HS = "92", target_years = NULL) {
     weight = NULL,
     unit = "t",
     aggregationFunction = .customAggregate,
-    aggregationArguments = list(reference = reference, flow_label = subtype, target_years = target_years),
+    aggregationArguments = list(
+      reference = reference, forecast_reference = forecast_reference,
+      flow_label = subtype, target_years = target_years,
+      last_ratio_regions = last_ratio_regions
+    ),
     description = description,
-    note = "dimensions: (Historic Time,Region,value)"
+    note = "dimensions: (Historical Time,Region,value)"
   )
 }

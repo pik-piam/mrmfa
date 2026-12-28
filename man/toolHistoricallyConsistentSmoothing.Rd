@@ -10,6 +10,9 @@ toolHistoricallyConsistentSmoothing(
   refScenario = "SSP2",
   fadeLength = 10,
   dof = 8,
+  lastSmoothedYear = NULL,
+  joinFadeLength = 20,
+  log = FALSE,
   verbose = FALSE,
   ...
 )
@@ -19,10 +22,10 @@ toolHistoricallyConsistentSmoothing(
 
 \item{lastHistYear}{Integer or NULL. Last year considered historical. If
 NULL (default), it is detected automatically as the last year up to which
-all scenarios in \code{x} share identical values. If given, the historical
-period is forced up to this year and \code{refScenario} values are written
-there even where scenarios originally differ. Ignored if x contains a
-single scenario.}
+all scenarios in \code{x} share identical values (see \link{toolLastCommonYear}).
+If given, the historical period is forced up to this year and \code{refScenario}
+values are written there even where scenarios originally differ. Ignored if x
+contains a single scenario.}
 
 \item{refScenario}{Character. Name of the scenario whose smoothed values
 define the shared history (default "SSP2"). Must be located in 'scenario'
@@ -32,6 +35,24 @@ dimension of \code{x}. Ignored if x contains a single scenario.}
 1 produces a hard splice, which is generally discontinuous.}
 
 \item{dof}{Degrees of freedom passed to \link[madrat]{toolTimeSpline}.}
+
+\item{lastSmoothedYear}{Integer or NULL. Last year that is smoothed; later
+years are joined continuously. If NULL (default), all
+years are smoothed.}
+
+\item{joinFadeLength}{Integer > 0. Number of years after
+\code{lastSmoothedYear} over which the later years return to the unsmoothed
+data. Ignored if \code{lastSmoothedYear} is NULL.}
+
+\item{log}{Logical. If TRUE, smoothing (including the fades and the join
+after \code{lastSmoothedYear}) is done on the natural
+logarithm of \code{x} and the result is transformed back. This keeps the
+result strictly positive and avoids that the spline undershoots ahead of
+steep relative growth, e.g. an exponential rise from a low level.
+Requires all values of \code{x} to be positive. Note that
+\link[madrat]{toolTimeSpline} clips negative fits to 0 if its input has no
+negative values, so in log space values are then clipped to 1 instead of 0.
+Default FALSE.}
 
 \item{verbose}{Logical. If TRUE, print informational messages (e.g. the
 automatically detected last historical year). Default FALSE.}
@@ -49,15 +70,26 @@ all scenarios. Plain per-scenario spline smoothing lets scenario-specific
 future data pull the fit inside the historical period, so smoothed
 historical values would otherwise differ between scenarios.
 After smoothing, all years up to \code{lastHistYear} are replaced in every
-scenario by the smoothed values of \code{refScenario}. To avoid a
-derivative discontinuity at the transition, each non-reference scenario is
+scenario by the smoothed values of \code{refScenario} (see \link{toolHarmonizeHistory}).
+To avoid a derivative discontinuity at the transition, each non-reference scenario is
 faded from the reference trajectory to its own trajectory over
 \code{fadeLength} years using the smootherstep polynomial
 \eqn{w(t) = 6t^5 - 15t^4 + 10t^3}, whose first and second derivatives
 vanish at both endpoints. The blended curve therefore matches the slope of
 the shared history at the start of the fade window and the slope of the
 scenario-specific spline at its end, yielding a C2-continuous transition.
+
+If \code{lastSmoothedYear} is given, only the years up to it are smoothed,
+e.g. to exclude the low-quality extension of the SSP drivers beyond 2100.
+Splicing the later years unchanged to the smoothed values would leave a
+jump in level and slope at \code{lastSmoothedYear}, since the spline does not
+pass through the data. Therefore, the later years are corrected by the
+deviation of the unsmoothed from the smoothed level and slope in
+\code{lastSmoothedYear}, faded out over \code{joinFadeLength} years with the
+same smootherstep polynomial. The result continues the smoothed trajectory
+and returns to the unsmoothed data after the fade window. Values up to
+\code{lastSmoothedYear} do not depend on the later years.
 }
 \author{
-Bennet Weiss
+Bennet Weiss, Tobias Diez
 }

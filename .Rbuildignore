@@ -14,3 +14,9 @@
 ^_pkgdown\.yml$
 ^\.positai$
 ^\.vscode$
+^CODE_STYLE\.md$
+^CONTRIBUTING\.md$
+^AGENTS\.md$
+^\.git$
+^CLAUDE.md$
+^AGENTS.md$
