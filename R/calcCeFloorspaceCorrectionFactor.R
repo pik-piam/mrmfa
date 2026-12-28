@@ -9,7 +9,7 @@ calcCeFloorspaceCorrectionFactor <- function() {
   # TODO check if 2020 data is scenario agnostic (as it should be)
   edgeb_floorspace <- dimSums(
     calcOutput(
-      type = "CeFloorspaceEDGEB",
+      type = "CeFloorspace",
       aggregate = FALSE
     )[, 2020, ],
     dim = 3
@@ -82,7 +82,7 @@ calcCeFloorspaceCorrectionFactor <- function() {
 #'                 Options are "floor area comparison" and "ratio eubucco/edgeb over cement production".
 plot_floorspace_data <- function(plotting) {
   edgeb_floor_area <- calcOutput(
-    type = "CeFloorspaceEDGEB",
+    type = "CeFloorspace",
     aggregate = FALSE
   )[, 2020]
   edgeb_floor_area <- dimReduce(edgeb_floor_area) # remove year 2020 dimension
@@ -103,15 +103,11 @@ plot_floorspace_data <- function(plotting) {
 
       plot_floor_area_comparison(edgeb_floor_area, eubucco_floor_area, gem_floor_area, ghsoobat_floor_area)
     } else if (plotting == "ratio eubucco/edgeb over cement production") {
-      cement_production <- calcOutput(
-        type = "CeBinderProduction",
-        subtype = "cement",
-        aggregate = FALSE
-      )[, 2020] # tonnes
+      cement_production <- calcOutput(type = "CeCementProduction", aggregate = FALSE)[, 2020] # tonnes
 
       plot_ratio_over_x(edgeb_floor_area, eubucco_floor_area, cement_production, "Cement Production (tonnes)")
     } else {
-      stop("Invalid plotting option. Choose either 'floor area comparison' or 'ratio eubucco/edgeb over cement production'.")
+      stop("Invalid plotting option. Choose 'floor area comparison' or 'ratio eubucco/edgeb over cement production'.")
     }
   }
 }
@@ -207,7 +203,7 @@ plot_floor_area_comparison <- function(edgeb_floor_area, eubucco_floor_area, gem
 #' @param title A string to be used as the plot's main title.
 #' @param nrow Number of rows for the facet layout (passed to facet_wrap).
 #' @param ncol Number of columns for the facet layout (passed to facet_wrap).
-#' @param ignore_na Logical indicating whether NA, NaN, Inf, and -Inf values should be ignored (removed) before plotting.
+#' @param ignore_na Logical indicating whether NA, NaN, Inf, and -Inf values should be ignored (removed) in plotting.
 #' @param show_shares Logical indicating whether stacked bars should display percentage shares for each category.
 #' @param xlab Label for the x axis.
 #' @param ylab Label for the y axis.

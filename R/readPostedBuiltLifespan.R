@@ -6,7 +6,7 @@
 #' @importFrom tidyr separate unnest
 #' @author Bennet Weiss
 readPostedBuiltLifespan <- function() {
-  path <- file.path("v1", "buildings_and_infrastructure_lifetime.csv")
+  path <- file.path("v20260831", "buildings_and_infrastructure_lifetime.csv")
   data <- suppressMessages(readr::read_csv(path))
 
   # remove unnecessary colums
@@ -29,6 +29,13 @@ readPostedBuiltLifespan <- function() {
   expanded_data$time_range <- NULL
   expanded_data$start_year <- NULL
   expanded_data$end_year <- NULL
+
+  # use MFA item names. TODO: update the dimensions in POSTED
+  endUseNames <- c(
+    Res = "Residential", Com = "Commercial", Ind = "Industrial", Civ = "Civil Engineering"
+  )
+  stopifnot("Unknown end use in PostedBuiltLifespan" = expanded_data$end_use %in% names(endUseNames))
+  expanded_data$end_use <- unname(endUseNames[expanded_data$end_use])
 
   ordered_data <- expanded_data[, c("region", "time", "end_use", "value")]
 
