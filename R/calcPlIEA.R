@@ -8,6 +8,10 @@
 #' is returned at the global level under the IAMC variables
 #' \code{Production|Chemicals|Plastics} and \code{Material Demand|Chemicals|Plastics}.
 #' The data are global only and are not disaggregated to countries or regions.
+#' IEA ExtrapolationMethodology: estimated based on demand for primary chemicals, which is 
+#' estimated from regional gross domestic product (GDP), disposable income, short-term 
+#' industrial capacity, current materials consumption, regional demand saturation levels 
+#' derived from historical demand intensity curves, and resource endowments.
 #'
 #' @param subtype Character. \code{"total"} (default) returns absolute production
 #' and demand in Mt/yr; \code{"perCapita"} returns demand per capita in kg/cap,

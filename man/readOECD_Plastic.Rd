@@ -17,7 +17,9 @@ Valid formats include:
 - "Use_1980-2060_projection" (OECD Global Plastics Outlook 2022 plastics use in Mt,
   dimensions: OECD-Outlook region, year)
 - "Pop_2019-2060_projection" (OECD Global Plastics Outlook 2022 population in billion
-  people, dimensions: OECD-Outlook region, year)}
+  people, dimensions: OECD-Outlook region, year)
+- "WasteEOL_2019-2060_projection" ((OECD Global Plastics Outlook 2022 plastics waste in Mt,
+  dimensions: OECD-Outlook region, year, EOL fate)}
 }
 \value{
 magpie object of the OECD Plastic data
